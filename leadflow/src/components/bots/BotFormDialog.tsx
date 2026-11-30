@@ -98,6 +98,7 @@ export function BotFormDialog({
   const [ticket, setTicket] = useState(0);
   const [maxLeadsEnabled, setMaxLeadsEnabled] = useState(true);
   const [maxLeads, setMaxLeads] = useState(LEAD_LIMIT_DEFAULT);
+  const [gerarSiteModelo, setGerarSiteModelo] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -123,6 +124,7 @@ export function BotFormDialog({
     // Agente novo começa limitado; agente existente sem limite continua sem limite.
     setMaxLeadsEnabled(current ? current.max_leads != null : true);
     setMaxLeads(clampLeadLimit(current?.max_leads ?? LEAD_LIMIT_DEFAULT));
+    setGerarSiteModelo(Boolean(current?.gerar_site_modelo));
   }, [current, open, user?.id]);
 
   const selectedOwner = users.find((item) => item.id === ownerId);
@@ -187,6 +189,7 @@ export function BotFormDialog({
       excluded_words_enabled: excludedEnabled,
       included_words: lines(included),
       included_words_enabled: includedEnabled,
+      gerar_site_modelo: nichoDeDentista(niche) && gerarSiteModelo,
     });
   }
 
@@ -370,6 +373,27 @@ export function BotFormDialog({
               </Select>
             </Campo>
 
+            {nichoDeDentista(niche) && (
+              <Campo
+                className="sm:col-span-2"
+                rotulo="Site modelo para quem não tem site"
+                dica="Empresas sem site recebem uma página de demonstração. Quem já tem site é ignorado. Sem nome ou telefone, o lead fica como revisar."
+                acao={
+                  <Switch
+                    checked={gerarSiteModelo}
+                    onCheckedChange={setGerarSiteModelo}
+                    aria-label="Gerar site modelo para dentistas sem site"
+                  />
+                }
+              >
+                <p className="text-sm text-muted-foreground">
+                  {gerarSiteModelo
+                    ? "O link entra no card do funil e na variável {site_modelo} do WhatsApp."
+                    : "Desligado: os leads deste agente não ganham site modelo."}
+                </p>
+              </Campo>
+            )}
+
             <Campo
               className="sm:col-span-2"
               rotulo="Empresas por presença de telefone"
@@ -530,6 +554,14 @@ function Passos({ atual, onIr }: { atual: number; onIr: (indice: number) => void
       })}
     </div>
   );
+}
+
+function nichoDeDentista(valor: string) {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .includes("dent");
 }
 
 function Campo({

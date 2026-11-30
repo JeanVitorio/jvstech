@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, MessageCircle, Instagram, Phone, Calendar, Trash2, Pencil, Save, Clock, MapPin, Search, Columns3, Flame, Route, Snowflake } from "lucide-react";
+import { Plus, MessageCircle, Instagram, Phone, Calendar, Trash2, Pencil, Save, Clock, MapPin, Search, Columns3, Flame, Route, Snowflake, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { PeriodFilter, type Period, inPeriod } from "@/components/PeriodFilter";
 import { googleMapsLink } from "@/lib/googleMaps";
@@ -30,7 +30,7 @@ import {
 const BRL = (v: number) => `R$ ${(v ?? 0).toLocaleString("pt-BR")}`;
 
 interface Stage { id: string; name: string; color: string; position: number; is_won: boolean; is_lost: boolean; }
-interface Lead { id: string; name: string; company: string | null; city?: string | null; email: string | null; instagram?: string | null; phone: string | null; whatsapp: string | null; whatsapp_do_not_contact?: boolean; first_contact_message?: string | null; google_maps_url?: string | null; source: string | null; niche?: string | null; estimated_value: number | null; stage_id: string | null; owner_id: string | null; notes: string | null; next_followup_at: string | null; created_at?: string; updated_at?: string; time_spent_seconds?: number | null; }
+interface Lead { id: string; name: string; company: string | null; city?: string | null; email: string | null; instagram?: string | null; phone: string | null; whatsapp: string | null; whatsapp_do_not_contact?: boolean; first_contact_message?: string | null; google_maps_url?: string | null; website?: string | null; source: string | null; niche?: string | null; estimated_value: number | null; stage_id: string | null; owner_id: string | null; notes: string | null; next_followup_at: string | null; created_at?: string; updated_at?: string; time_spent_seconds?: number | null; model_site_url?: string | null; model_site_status?: string | null; model_site_message?: string | null; }
 interface Activity { id: string; lead_id: string; kind: string; body: string | null; occurred_at: string; user_id: string | null; }
 
 function telLink(n?: string | null) { if (!n) return null; const digits = n.replace(/\D/g, ""); return digits ? `tel:${digits}` : null; }
@@ -97,12 +97,21 @@ function LeadCard({ lead, onClick }: { lead: Lead; onClick: () => void }) {
           {!!lead.time_spent_seconds && <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {Math.round(lead.time_spent_seconds / 60)} min</span>}
         </div>
         {detalhes && <p className="truncate text-[10px] text-muted-foreground">{detalhes}</p>}
+        {lead.model_site_url && (
+          <a href={lead.model_site_url} target="_blank" rel="noreferrer" className="block truncate text-[10px] font-medium text-accent hover:underline">
+            Site modelo
+          </a>
+        )}
+        {lead.model_site_status === "revisar" && !lead.model_site_url && (
+          <p className="text-[10px] text-warning">Site modelo: revisar dados</p>
+        )}
       </div>
       <div className="mt-1.5 flex items-center gap-0.5 border-t border-border pt-1">
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="p-1 rounded hover:bg-success/15 text-success" title="WhatsApp"><MessageCircle className="w-3.5 h-3.5" /></a>}
         {maps && <a href={maps} target="_blank" rel="noreferrer" className="p-1 rounded hover:bg-accent/15 text-accent" title="Google Maps"><MapPin className="w-3.5 h-3.5" /></a>}
         {instagramLink(lead.instagram) && <a href={instagramLink(lead.instagram)!} target="_blank" rel="noreferrer" className="p-1 rounded hover:bg-primary/15 text-primary" title="Instagram"><Instagram className="w-3.5 h-3.5" /></a>}
         {telLink(lead.phone) && <a href={telLink(lead.phone)!} className="p-1 rounded hover:bg-muted text-muted-foreground" title="Telefone"><Phone className="w-3.5 h-3.5" /></a>}
+        {lead.model_site_url && <a href={lead.model_site_url} target="_blank" rel="noreferrer" className="p-1 rounded hover:bg-accent/15 text-accent" title="Site modelo"><Globe className="w-3.5 h-3.5" /></a>}
       </div>
     </div>
   );
@@ -315,6 +324,7 @@ export default function SalesFunnel() {
       notes: leadDraft.notes?.trim() || null,
       next_followup_at: leadDraft.next_followup_at ?? null,
       time_spent_seconds: Number(leadDraft.time_spent_seconds || 0),
+      model_site_message: leadDraft.model_site_message?.trim() || null,
     };
     const { error } = await supabase.from("leads").update(payload).eq("id", openLead.id);
     if (error) return toast.error(error.message);
@@ -338,6 +348,30 @@ export default function SalesFunnel() {
     );
     load();
   }
+
+  async function gerarSiteModelo() {
+    if (!openLead) return;
+    const cliente = supabase as unknown as {
+      rpc: (nome: string, args: { p_lead_id: string }) => Promise<{
+        data: { model_site_url?: string | null; model_site_status?: string | null; model_site_message?: string | null } | null;
+        error: { message: string } | null;
+      }>;
+    };
+    const { data, error } = await cliente.rpc("prospecta_gerar_site_modelo", { p_lead_id: openLead.id });
+    if (error) return toast.error(error.message);
+    const atualizado = {
+      ...openLead,
+      ...leadDraft,
+      model_site_url: data?.model_site_url ?? null,
+      model_site_status: data?.model_site_status ?? null,
+      model_site_message: data?.model_site_message ?? leadDraft.model_site_message,
+    } as Lead;
+    setOpenLead(atualizado);
+    setLeadDraft(atualizado);
+    toast.success(data?.model_site_status === "revisar" ? "Faltam dados: lead marcado para revisar" : "Site modelo gerado");
+    load();
+  }
+
   async function saveStage() {
     if (!stageForm?.name?.trim()) return toast.error("Nome da etapa obrigatório");
     const payload = {
@@ -621,6 +655,26 @@ export default function SalesFunnel() {
                   </Select>
                 </div>
               </div>
+              {!leadDraft.website && (
+                <div className="col-span-2 rounded-lg border border-border p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <Label>Site modelo</Label>
+                    <Button type="button" size="sm" variant="outline" onClick={gerarSiteModelo}>Gerar site modelo</Button>
+                  </div>
+                  {leadDraft.model_site_status === "revisar" && (
+                    <p className="text-xs text-warning">Falta nome ou telefone. Complete os dados e gere de novo.</p>
+                  )}
+                  {leadDraft.model_site_url && (
+                    <a href={leadDraft.model_site_url} target="_blank" rel="noreferrer" className="block truncate text-sm text-accent hover:underline">{leadDraft.model_site_url}</a>
+                  )}
+                  <Textarea
+                    rows={4}
+                    value={leadDraft.model_site_message ?? ""}
+                    placeholder="A mensagem de abordagem aparece aqui depois de gerar o site. Revise antes de enviar."
+                    onChange={(e) => setLeadDraft((f) => ({ ...f, model_site_message: e.target.value }))}
+                  />
+                </div>
+              )}
               <div><Label>Notas</Label><Textarea value={leadDraft.notes ?? ""} onChange={e => setLeadDraft(f => ({ ...f, notes: e.target.value }))} rows={5} /></div>
 
               <div className="border-t border-border pt-3">

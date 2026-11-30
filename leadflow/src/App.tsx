@@ -31,6 +31,7 @@ const Billing = lazy(() => import("./pages/Billing"));
 const Collaborators = lazy(() => import("./pages/Collaborators"));
 const Faq = lazy(() => import("./pages/Faq"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+const ModeloDentista = lazy(() => import("./pages/ModeloDentista"));
 
 const queryClient = new QueryClient();
 
@@ -82,6 +83,7 @@ const App = () => (
                       <Route path="/signup" element={<Signup />} />
                       <Route path="/forgot-password" element={<ForgotPassword />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
+                      <Route path="/modelo/:slug" element={<ModeloDentista />} />
                       <Route
                         element={
                           <Protected>

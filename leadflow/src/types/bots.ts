@@ -16,6 +16,8 @@ export interface BotConfig {
   website_filter: BotPresenceFilter;
   phone_filter: BotPresenceFilter;
   headless: boolean;
+  // Quando o nicho é dentista, gera o site modelo dos leads sem site.
+  gerar_site_modelo?: boolean;
   max_scrolls: number;
   // Máximo de leads que o agente pode gerar; null = sem limite.
   max_leads: number | null;

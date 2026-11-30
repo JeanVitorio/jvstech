@@ -217,7 +217,7 @@ export function MessageBotFormDialog(props: Props) {
           <div className="sm:col-span-2">
             <Label>Mensagem inicial</Label>
             <Textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Olá {nome}, tudo bem?" />
-            <p className="text-xs text-muted-foreground mt-1">Variáveis opcionais: {"{nome}"}, {"{empresa}"} e {"{nicho}"}.</p>
+            <p className="text-xs text-muted-foreground mt-1">Variáveis: {"{nome}"}, {"{empresa}"}, {"{nicho}"} e {"{site_modelo}"}. O link do site modelo entra sozinho em cada lead.</p>
           </div>
           <WeeklyScheduleFields value={schedule} onChange={setSchedule} />
         </div>
