@@ -72,6 +72,17 @@ function monograma(nome: string) {
   return letras.map((parte) => parte[0]?.toUpperCase() ?? "").join("") || "D";
 }
 
+// Enquanto os dados não chegam, as iniciais saem do próprio endereço da página.
+function monogramaDoSlug(slug: string) {
+  const palavras = slug.replace(/-[a-z0-9]{6}$/i, "").split("-").filter(Boolean);
+  return monograma(palavras.join(" ") || "Clinica");
+}
+
+// Contato da JVS para o dono da clínica comentar a proposta.
+const JVS_WHATSAPP = "5546991163405";
+const JVS_TELEFONE = "(46) 99116-3405";
+const INTERVALO_CONVITE_MS = 60_000;
+
 // Cena do topo: um ambiente de consultório desenhado, sem foto de banco de imagem.
 function Vitrine({ sigla, cidade }: { sigla: string; cidade: string }) {
   return (
@@ -117,6 +128,7 @@ export default function ModeloDentista() {
   const [dados, setDados] = useState<DadosModelo | null>(null);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "ausente">("carregando");
   const [recusado, setRecusado] = useState(false);
+  const [convite, setConvite] = useState(false);
   const raiz = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -150,6 +162,22 @@ export default function ModeloDentista() {
     });
   }, [busca, slug]);
 
+  // O convite volta a cada minuto: fechar só adia até a próxima vez.
+  useEffect(() => {
+    if (estado !== "pronto" || convite) return;
+    const relogio = window.setTimeout(() => setConvite(true), INTERVALO_CONVITE_MS);
+    return () => window.clearTimeout(relogio);
+  }, [estado, convite]);
+
+  useEffect(() => {
+    if (!convite) return;
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") setConvite(false);
+    };
+    window.addEventListener("keydown", aoTeclar);
+    return () => window.removeEventListener("keydown", aoTeclar);
+  }, [convite]);
+
   // Cada bloco entra ao aparecer na tela e a barra do topo segue a leitura.
   useEffect(() => {
     if (estado !== "pronto" || !raiz.current) return;
@@ -180,8 +208,25 @@ export default function ModeloDentista() {
     };
   }, [estado]);
 
-  if (estado === "carregando") return <main className="md md-aviso">Carregando o consultório...</main>;
-  if (!dados || estado === "ausente") return <main className="md md-aviso">Este modelo não está disponível.</main>;
+  if (estado === "carregando") {
+    return (
+      <main className="md md-abertura">
+        <style>{css}</style>
+        <div className="md-abertura-marca">
+          <span>{monogramaDoSlug(slug)}</span>
+          <i aria-hidden="true" />
+        </div>
+      </main>
+    );
+  }
+  if (!dados || estado === "ausente") {
+    return (
+      <main className="md md-abertura">
+        <style>{css}</style>
+        <p className="md-abertura-texto">Este modelo não está disponível.</p>
+      </main>
+    );
+  }
 
   const cidade = dados.cidade?.trim() || "sua cidade";
   const nicho = dados.nicho?.trim() || "Odontologia";
@@ -410,6 +455,29 @@ export default function ModeloDentista() {
         </div>
       </footer>
 
+      {convite && (
+        <div className="md-convite" role="dialog" aria-modal="true" aria-labelledby="md-convite-titulo">
+          <button type="button" className="md-convite-fundo" aria-label="Fechar" onClick={() => setConvite(false)} />
+          <div className="md-convite-caixa">
+            <p className="md-olho">JVS Soluções</p>
+            <h2 id="md-convite-titulo">O que você achou deste site?</h2>
+            <p>
+              Este é um modelo feito para a {dados.nome}. Me conte pelo WhatsApp o que
+              mudaria, e deixo o site pronto no ar com o domínio da clínica.
+            </p>
+            <a
+              className="md-btn"
+              href={`https://wa.me/${JVS_WHATSAPP}?text=${encodeURIComponent(`Olá Jean, vi o site modelo da ${dados.nome} e quero falar sobre ele.`)}`}
+            >
+              Falar com a JVS · {JVS_TELEFONE}
+            </a>
+            <button type="button" className="md-convite-depois" onClick={() => setConvite(false)}>
+              Continuar vendo o site
+            </button>
+          </div>
+        </div>
+      )}
+
       {conversa && (
         <a className="md-whatsapp" href={conversa} aria-label="Abrir WhatsApp">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.4a10 10 0 0 0 4.65 1.15h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 14.04c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.12.1-1.81-.11-.42-.13-.95-.3-1.64-.59-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.26.64-.38 1.02-.38.12 0 .23 0 .33.01.3.01.45-.02.68.52.24.58.83 2 .9 2.15.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.29.37-.42.49-.14.13-.28.28-.12.54.16.26.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.26.13.42.11.57-.07.16-.19.67-.78.85-1.05.18-.26.36-.22.6-.13.24.1 1.53.72 1.79.85.26.13.44.19.5.3.07.1.07.61-.17 1.29z" /></svg>
@@ -435,7 +503,24 @@ const css = `
   overflow-x:hidden;
 }
 .md * { box-sizing:border-box; }
-.md-aviso { display:grid; place-items:center; padding:80px 24px; }
+.md-abertura { display:grid; place-items:center; min-height:100vh; padding:40px 24px; }
+.md-abertura-marca { display:grid; gap:22px; justify-items:center; }
+.md-abertura-marca span { display:grid; place-items:center; width:104px; height:104px; border-radius:34px; font-family:Fraunces,Georgia,serif; font-size:38px; color:#f7f2e9;
+  background:linear-gradient(150deg,#1f8f8f,#0f2b3c); box-shadow:0 22px 48px rgba(15,43,60,.3); animation:mdPulsa 1.8s ease-in-out infinite; }
+.md-abertura-marca i { display:block; width:120px; height:3px; border-radius:3px; background:rgba(15,43,60,.12); overflow:hidden; position:relative; }
+.md-abertura-marca i::after { content:""; position:absolute; inset:0 auto 0 0; width:40%; border-radius:3px; background:linear-gradient(90deg,#23a8a0,#c9a46a); animation:mdCorre 1.4s ease-in-out infinite; }
+.md-abertura-texto { color:#50616f; }
+@keyframes mdPulsa { 50% { transform:translateY(-8px) scale(1.03); } }
+@keyframes mdCorre { from { transform:translateX(-100%); } to { transform:translateX(250%); } }
+.md-convite { position:fixed; inset:0; z-index:12; display:grid; place-items:center; padding:20px; }
+.md-convite-fundo { position:absolute; inset:0; border:0; padding:0; background:rgba(8,20,30,.62); backdrop-filter:blur(6px); cursor:pointer; }
+.md-convite-caixa { position:relative; display:grid; gap:14px; width:min(460px,100%); padding:34px; border-radius:30px; background:var(--papel);
+  box-shadow:0 40px 90px rgba(8,20,30,.42); animation:mdSobe .35s cubic-bezier(.2,.7,.2,1); }
+.md-convite-caixa h2 { font-size:clamp(28px,4vw,38px); }
+.md-convite-caixa p { margin:0; color:#50616f; line-height:1.6; }
+.md-convite-caixa .md-btn { margin-top:8px; }
+.md-convite-depois { border:0; background:none; color:#6b7c8a; font:inherit; font-size:14px; cursor:pointer; text-decoration:underline; }
+@keyframes mdSobe { from { opacity:0; transform:translateY(18px); } }
 .md-grao { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.4;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E"); }
 .md > *:not(.md-grao) { position:relative; z-index:1; }
