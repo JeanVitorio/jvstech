@@ -20,18 +20,31 @@ const db = supabase as unknown as {
 };
 
 const tratamentos = [
-  ["Avaliação", "A consulta que começa ouvindo, antes de qualquer orçamento.", "M4 14c2-6 6-9 8-9s6 3 8 9"],
-  ["Limpeza e prevenção", "O cuidado que evita a urgência cara lá na frente.", "M12 3v18M5 9h14"],
-  ["Estética do sorriso", "Resultado natural, apresentado sem promessa exagerada.", "M4 15c3 4 13 4 16 0"],
-  ["Ortodontia", "Acompanhamento com data marcada e caminho explicado.", "M3 12h18M7 8v8M17 8v8"],
-  ["Implantes", "Planejamento feito com calma e em etapas claras.", "M12 3l4 5-4 13-4-13z"],
-  ["Urgência", "Dor não espera: o contato direto fica sempre à vista.", "M12 2v12M12 18v2"],
+  ["Avaliação inicial", "A consulta que começa ouvindo a queixa, antes de falar em orçamento.", "M4 14c2-6 6-9 8-9s6 3 8 9"],
+  ["Limpeza e prevenção", "O cuidado de rotina que evita o tratamento caro lá na frente.", "M12 3v18M5 9h14"],
+  ["Estética do sorriso", "Resultado natural, explicado com calma e sem promessa exagerada.", "M4 15c3 4 13 4 16 0"],
+  ["Ortodontia", "Aparelho com etapas definidas e retorno sempre combinado.", "M3 12h18M7 8v8M17 8v8"],
+  ["Implantes", "Planejamento em fases, para a decisão ser tomada com segurança.", "M12 3l4 5-4 13-4-13z"],
+  ["Urgência", "Dor não espera: o contato direto fica visível em toda a página.", "M12 2v12M12 18v2"],
+];
+
+const motivos = [
+  ["Atendimento com hora marcada", "A agenda é combinada antes, então a sala de espera não vira incerteza."],
+  ["Explicação antes do procedimento", "O paciente entende o que será feito e por quê, em palavras simples."],
+  ["Contato direto com a clínica", "A conversa acontece no WhatsApp, sem formulário que ninguém responde."],
+];
+
+const horarios = [
+  ["Segunda a sexta", "Horário comercial"],
+  ["Sábado", "Agenda sob consulta"],
+  ["Urgências", "Avise pelo WhatsApp"],
 ];
 
 const perguntas = [
   ["Preciso de encaminhamento para a primeira consulta?", "Não. A primeira conversa serve para entender a queixa e explicar o que pode ser feito."],
-  ["Como combino o horário?", "Pelo WhatsApp do consultório, no botão que acompanha esta página."],
+  ["Como combino o meu horário?", "Pelo WhatsApp do consultório, no botão que acompanha esta página."],
   ["Posso levar um acompanhante?", "Sim. Avise ao marcar para a recepção organizar o atendimento."],
+  ["Quanto tempo dura a primeira visita?", "O tempo necessário para examinar, explicar e combinar os próximos passos."],
 ];
 
 function apenasDigitos(valor?: string | null) {
@@ -59,7 +72,7 @@ function monograma(nome: string) {
   return letras.map((parte) => parte[0]?.toUpperCase() ?? "").join("") || "D";
 }
 
-// Vitrine do topo: um ambiente de consultório desenhado, sem foto de banco de imagem.
+// Cena do topo: um ambiente de consultório desenhado, sem foto de banco de imagem.
 function Vitrine({ sigla, cidade }: { sigla: string; cidade: string }) {
   return (
     <div className="md-vitrine">
@@ -68,18 +81,18 @@ function Vitrine({ sigla, cidade }: { sigla: string; cidade: string }) {
         <defs>
           <linearGradient id="mdFundo" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#15384d" />
-            <stop offset="100%" stopColor="#0c2232" />
+            <stop offset="100%" stopColor="#0a1f2d" />
           </linearGradient>
           <linearGradient id="mdLuz" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7ee0d2" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#7ee0d2" stopOpacity="0.5" />
             <stop offset="100%" stopColor="#7ee0d2" stopOpacity="0" />
           </linearGradient>
         </defs>
         <rect width="560" height="700" rx="40" fill="url(#mdFundo)" />
-        <ellipse cx="280" cy="130" rx="250" ry="150" fill="url(#mdLuz)" />
-        <path d="M90 300c60-130 130-190 190-190s130 60 190 190" fill="none" stroke="#e9f6f1" strokeOpacity=".45" strokeWidth="1.5" />
+        <ellipse cx="280" cy="128" rx="250" ry="152" fill="url(#mdLuz)" />
+        <path d="M90 300c60-130 130-190 190-190s130 60 190 190" fill="none" stroke="#e9f6f1" strokeOpacity=".4" strokeWidth="1.5" />
         <path d="M140 330c42-84 90-124 140-124s98 40 140 124" fill="none" stroke="#c9a46a" strokeOpacity=".7" strokeWidth="1.5" />
-        <circle cx="280" cy="330" r="96" fill="none" stroke="#c9a46a" strokeOpacity=".5" />
+        <circle cx="280" cy="330" r="98" fill="none" stroke="#c9a46a" strokeOpacity=".45" />
         <circle cx="280" cy="330" r="78" fill="#1c6f76" />
         <text x="280" y="352" textAnchor="middle" fill="#f6f1e8" fontSize="48" fontFamily="Fraunces, Georgia, serif">{sigla}</text>
         <rect x="120" y="470" width="320" height="1" fill="#c9a46a" opacity=".5" />
@@ -88,7 +101,7 @@ function Vitrine({ sigla, cidade }: { sigla: string; cidade: string }) {
       </svg>
       <div className="md-flutua md-flutua-a">
         <strong>Hora marcada</strong>
-        <span>Atendimento combinado antes da visita</span>
+        <span>Agenda combinada antes da visita</span>
       </div>
       <div className="md-flutua md-flutua-b">
         <strong>{cidade}</strong>
@@ -108,7 +121,7 @@ export default function ModeloDentista() {
 
   useEffect(() => {
     const anterior = document.body.style.background;
-    document.body.style.background = "#0c1a26";
+    document.body.style.background = "#0b1a26";
     return () => {
       document.body.style.background = anterior;
     };
@@ -137,23 +150,34 @@ export default function ModeloDentista() {
     });
   }, [busca, slug]);
 
-  // Cada bloco aparece ao entrar na tela: dá ritmo sem pesar a página.
+  // Cada bloco entra ao aparecer na tela e a barra do topo segue a leitura.
   useEffect(() => {
     if (estado !== "pronto" || !raiz.current) return;
-    const alvos = raiz.current.querySelectorAll("[data-surge]");
+    const no = raiz.current;
+    const alvos = no.querySelectorAll("[data-surge]");
     const observador = new IntersectionObserver(
       (entradas) => {
         entradas.forEach((entrada) => {
-          if (entrada.isIntersecting) {
-            entrada.target.classList.add("md-visivel");
-            observador.unobserve(entrada.target);
-          }
+          if (!entrada.isIntersecting) return;
+          entrada.target.classList.add("md-visivel");
+          observador.unobserve(entrada.target);
         });
       },
       { rootMargin: "0px 0px -12% 0px", threshold: 0.12 },
     );
     alvos.forEach((alvo) => observador.observe(alvo));
-    return () => observador.disconnect();
+
+    const aoRolar = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const lido = total > 0 ? window.scrollY / total : 0;
+      no.style.setProperty("--md-progresso", `${Math.min(1, Math.max(0, lido)) * 100}%`);
+    };
+    aoRolar();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => {
+      observador.disconnect();
+      window.removeEventListener("scroll", aoRolar);
+    };
   }, [estado]);
 
   if (estado === "carregando") return <main className="md md-aviso">Carregando o consultório...</main>;
@@ -185,11 +209,13 @@ export default function ModeloDentista() {
       <p className="md-selo">Modelo de demonstração · proposta visual da JVS Soluções</p>
 
       <header className="md-nav">
+        <span className="md-progresso" aria-hidden="true" />
         <a className="md-logo" href="#topo"><i>{sigla}</i><em>{dados.nome}</em></a>
         <nav>
           <a href="#consultorio">Consultório</a>
           <a href="#tratamentos">Tratamentos</a>
           <a href="#visita">A visita</a>
+          <a href="#agenda">Agenda</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
         {conversa && <a className="md-btn md-btn-sm" href={conversa}>Agendar horário</a>}
@@ -201,8 +227,8 @@ export default function ModeloDentista() {
             <span className="md-pilula"><i /> {nicho} em {cidade}</span>
             <h1>Seu sorriso merece <em>um consultório inteiro</em> pensado nele.</h1>
             <p className="md-lead">
-              A {dados.nome} atende em {cidade} com hora marcada. Esta página reúne o
-              essencial para a primeira conversa começar sem rodeio.
+              A {dados.nome} atende em {cidade} com hora marcada. Aqui você encontra
+              o contato direto, o caminho até a clínica e o que esperar da primeira visita.
             </p>
             <div className="md-acoes">
               {conversa && <a className="md-btn" href={conversa}>Agendar pelo WhatsApp</a>}
@@ -214,6 +240,11 @@ export default function ModeloDentista() {
                 <strong className="md-numero">{telefone}</strong>
               </a>
             )}
+            <ul className="md-chips">
+              <li>Hora marcada</li>
+              <li>Atendimento humano</li>
+              <li>Resposta pelo WhatsApp</li>
+            </ul>
           </div>
           <Vitrine sigla={sigla} cidade={cidade} />
         </section>
@@ -227,6 +258,16 @@ export default function ModeloDentista() {
             ))}
           </div>
         </div>
+
+        <section className="md-motivos" data-surge>
+          {motivos.map(([titulo, texto], indice) => (
+            <article key={titulo}>
+              <span>{String(indice + 1).padStart(2, "0")}</span>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+            </article>
+          ))}
+        </section>
 
         <section id="consultorio" className="md-sobre" data-surge>
           <div className="md-sobre-arte">
@@ -259,6 +300,7 @@ export default function ModeloDentista() {
           <div className="md-cabeca">
             <p className="md-olho">Tratamentos</p>
             <h2>O cuidado explicado do jeito que o paciente entende.</h2>
+            <p className="md-sub">Cada item abre uma conversa direta com a clínica, sem intermediário.</p>
           </div>
           <div className="md-grade">
             {tratamentos.map(([titulo, texto, traco]) => (
@@ -268,7 +310,7 @@ export default function ModeloDentista() {
                 </span>
                 <h3>{titulo}</h3>
                 <p>{texto}</p>
-                {conversa && <a href={conversa}>Quero saber mais</a>}
+                {conversa && <a href={conversa}>Quero saber mais →</a>}
               </article>
             ))}
           </div>
@@ -290,6 +332,28 @@ export default function ModeloDentista() {
         <section className="md-frase" data-surge>
           <p>Quem transmite cuidado na tela<br />transmite cuidado na cadeira.</p>
           <span>{dados.nome} · {cidade}</span>
+        </section>
+
+        <section id="agenda" className="md-agenda" data-surge>
+          <div>
+            <p className="md-olho">Agenda e chegada</p>
+            <h2>Combine o horário antes de sair de casa.</h2>
+            <ul className="md-horarios">
+              {horarios.map(([dia, info]) => (
+                <li key={dia}><strong>{dia}</strong><span>{info}</span></li>
+              ))}
+            </ul>
+            <p className="md-nota">Os horários exatos ficam a cargo da clínica confirmar no WhatsApp.</p>
+          </div>
+          <div className="md-local">
+            <p className="md-olho">Onde fica</p>
+            <strong>{cidade}</strong>
+            {telefone && <a className="md-numero md-local-tel" href={conversa || `tel:${whatsapp}`}>{telefone}</a>}
+            <div className="md-acoes">
+              {dados.mapa && <a className="md-btn md-btn-fantasma" href={dados.mapa}>Abrir no mapa</a>}
+              {conversa && <a className="md-btn" href={conversa}>Chamar agora</a>}
+            </div>
+          </div>
         </section>
 
         <section id="duvidas" className="md-duvidas" data-surge>
@@ -335,7 +399,7 @@ export default function ModeloDentista() {
         <div>
           <i className="md-rodape-sigla">{sigla}</i>
           <strong>{dados.nome}</strong>
-          <p>{cidade}</p>
+          <p>{cidade} · {nicho}</p>
           {telefone && <p className="md-numero">{telefone}</p>}
         </div>
         <div>
@@ -359,8 +423,9 @@ export default function ModeloDentista() {
 const css = `
 @import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Outfit:wght@400;500;600;700&display=swap");
 .md {
-  --tinta:#0c1a26; --fundo:#f5f1ea; --papel:#fffdf9; --mar:#0f2b3c;
-  --agua:#1f8f8f; --menta:#7ee0d2; --ouro:#c9a46a; --linha:rgba(12,26,38,.1);
+  --tinta:#0b1a26; --fundo:#f5f1ea; --papel:#fffdf9; --mar:#0f2b3c;
+  --agua:#1f8f8f; --menta:#7ee0d2; --ouro:#c9a46a; --linha:rgba(11,26,38,.1);
+  --md-progresso:0%;
   position:relative; min-height:100vh; color:var(--tinta);
   background:
     radial-gradient(1100px 520px at 108% -8%, rgba(31,143,143,.2), transparent 62%),
@@ -376,11 +441,12 @@ const css = `
 .md > *:not(.md-grao) { position:relative; z-index:1; }
 .md-selo { margin:0; padding:10px 16px; background:var(--mar); color:#cdeee6; font-size:11px; letter-spacing:.2em; text-align:center; text-transform:uppercase; }
 .md-nav { position:sticky; top:0; z-index:8; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:16px 6vw; background:rgba(245,241,234,.82); border-bottom:1px solid var(--linha); backdrop-filter:blur(18px) saturate(140%); }
+.md-progresso { position:absolute; left:0; bottom:-1px; width:var(--md-progresso); height:2px; background:linear-gradient(90deg,#23a8a0,#c9a46a); transition:width .12s linear; }
 .md-logo { display:flex; align-items:center; gap:12px; max-width:50vw; color:var(--tinta); font-weight:650; text-decoration:none; }
 .md-logo em { font-style:normal; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .md-logo i, .md-cartao-vidro span, .md-rodape-sigla { display:grid; place-items:center; flex:none; width:46px; height:46px; border-radius:16px; font-style:normal; font-family:Fraunces,Georgia,serif; color:#f7f2e9;
   background:linear-gradient(150deg,#1f8f8f,#0f2b3c); box-shadow:0 10px 24px rgba(15,43,60,.28); }
-.md-nav nav { display:flex; gap:26px; }
+.md-nav nav { display:flex; gap:24px; }
 .md-nav nav a { position:relative; color:var(--tinta); font-size:14px; text-decoration:none; }
 .md-nav nav a::after { content:""; position:absolute; left:0; bottom:-6px; width:0; height:2px; background:var(--agua); transition:width .25s ease; }
 .md-nav nav a:hover::after { width:100%; }
@@ -397,17 +463,20 @@ const css = `
 .md h1 { margin:22px 0 0; max-width:15ch; font-family:Fraunces,Georgia,serif; font-size:clamp(50px,6.2vw,92px); font-weight:600; line-height:.94; letter-spacing:-.035em; }
 .md h1 em { font-style:italic; font-weight:400; color:#15606a; }
 .md h2 { margin:0; font-family:Fraunces,Georgia,serif; font-size:clamp(34px,4.1vw,60px); font-weight:600; line-height:1; letter-spacing:-.03em; }
-.md-lead, .md-sobre-texto p, .md-grade p, .md-visita span, .md-faq p { color:#50616f; font-size:17px; line-height:1.68; }
+.md-lead, .md-sobre-texto p, .md-grade p, .md-visita span, .md-faq p, .md-sub, .md-motivos p { color:#50616f; font-size:17px; line-height:1.68; }
 .md-lead { max-width:36rem; margin-top:22px; }
+.md-sub { margin:14px 0 0; }
 .md-acoes { display:flex; flex-wrap:wrap; gap:12px; margin-top:30px; }
 .md-tel-hero { display:inline-flex; flex-direction:column; gap:2px; margin-top:28px; color:var(--tinta); text-decoration:none; }
 .md-tel-hero small { color:var(--ouro); font-size:11px; letter-spacing:.18em; text-transform:uppercase; }
 .md-numero { font-family:Outfit,"Segoe UI",sans-serif; font-weight:650; font-variant-numeric:tabular-nums lining-nums; font-feature-settings:"tnum" 1,"lnum" 1; letter-spacing:.03em; }
 .md-tel-hero strong { font-size:clamp(26px,3vw,36px); }
+.md-chips { display:flex; flex-wrap:wrap; gap:10px; margin:28px 0 0; padding:0; list-style:none; }
+.md-chips li { padding:8px 14px; border-radius:999px; background:var(--papel); box-shadow:0 8px 20px rgba(11,26,38,.06); font-size:13px; color:#485a68; }
 .md-vitrine { position:relative; }
 .md-vitrine-halo { position:absolute; inset:-14% -8%; border-radius:50%; background:radial-gradient(circle,rgba(35,168,160,.3),transparent 62%); filter:blur(28px); }
-.md-vitrine-cena { position:relative; width:100%; border-radius:40px; filter:drop-shadow(0 40px 70px rgba(12,26,38,.32)); animation:mdFlutua 7s ease-in-out infinite; }
-.md-flutua { position:absolute; display:grid; gap:2px; padding:14px 18px; border-radius:18px; background:rgba(255,253,249,.92); box-shadow:0 18px 40px rgba(12,26,38,.22); backdrop-filter:blur(8px); }
+.md-vitrine-cena { position:relative; width:100%; border-radius:40px; filter:drop-shadow(0 40px 70px rgba(11,26,38,.32)); animation:mdFlutua 7s ease-in-out infinite; }
+.md-flutua { position:absolute; display:grid; gap:2px; padding:14px 18px; border-radius:18px; background:rgba(255,253,249,.92); box-shadow:0 18px 40px rgba(11,26,38,.22); backdrop-filter:blur(8px); }
 .md-flutua strong { font-size:15px; }
 .md-flutua span { color:#5c6c79; font-size:12px; }
 .md-flutua-a { top:9%; left:-6%; animation:mdFlutua 6s ease-in-out infinite; }
@@ -420,34 +489,38 @@ const css = `
 @keyframes mdDesliza { to { transform:translateX(-50%); } }
 [data-surge] { opacity:0; transform:translateY(26px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
 [data-surge].md-visivel { opacity:1; transform:none; }
-.md-sobre, .md-tratamentos, .md-duvidas { padding:104px 6vw; }
+.md-motivos { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:72px 6vw 0; }
+.md-motivos article { padding:28px; border-radius:26px; background:var(--papel); box-shadow:0 14px 34px rgba(11,26,38,.07); }
+.md-motivos span { color:var(--ouro); font-size:13px; letter-spacing:.18em; }
+.md-motivos h3 { margin:12px 0 8px; font-size:22px; }
+.md-sobre, .md-tratamentos, .md-duvidas, .md-agenda { padding:104px 6vw; }
 .md-sobre { display:grid; grid-template-columns:.85fr 1.15fr; gap:62px; align-items:center; }
 .md-sobre-arte { position:relative; min-height:520px; border-radius:38px; overflow:hidden;
   background:linear-gradient(165deg,#dff0ea,#f8f0e2 70%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.7); }
 .md-sobre-arte::after { content:""; position:absolute; inset:auto -20% -40% -20%; height:60%; border-radius:50%; background:radial-gradient(circle,rgba(31,143,143,.22),transparent 65%); }
-.md-cartao-vidro { position:absolute; inset:34px; display:flex; flex-direction:column; justify-content:space-between; padding:30px; border-radius:28px; background:rgba(255,253,249,.55); box-shadow:0 24px 50px rgba(12,26,38,.12); backdrop-filter:blur(6px); }
+.md-cartao-vidro { position:absolute; inset:34px; display:flex; flex-direction:column; justify-content:space-between; padding:30px; border-radius:28px; background:rgba(255,253,249,.55); box-shadow:0 24px 50px rgba(11,26,38,.12); backdrop-filter:blur(6px); }
 .md-cartao-vidro span { width:84px; height:84px; border-radius:26px; font-size:30px; }
 .md-cartao-vidro p { max-width:13ch; margin:0; font-family:Fraunces,Georgia,serif; font-size:40px; line-height:1.03; color:var(--mar); }
 .md-cartao-vidro small { color:var(--ouro); letter-spacing:.18em; text-transform:uppercase; }
 .md-olho { margin:0 0 16px; color:var(--ouro); font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
 .md-olho-claro { color:#e3cfa9; }
 .md-provas { display:grid; gap:14px; margin:28px 0 0; padding:0; list-style:none; }
-.md-provas li { display:grid; gap:3px; padding:16px 18px; border-radius:18px; background:var(--papel); box-shadow:0 10px 24px rgba(12,26,38,.06); }
+.md-provas li { display:grid; gap:3px; padding:16px 18px; border-radius:18px; background:var(--papel); box-shadow:0 10px 24px rgba(11,26,38,.06); }
 .md-provas strong { font-size:16px; }
 .md-provas span { color:#5c6c79; font-size:14px; }
-.md-cabeca { max-width:44rem; margin-bottom:44px; }
+.md-cabeca { max-width:46rem; margin-bottom:44px; }
 .md-grade { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-.md-grade article { display:grid; align-content:start; gap:10px; padding:30px; border-radius:26px; background:var(--papel); box-shadow:0 14px 34px rgba(12,26,38,.07);
+.md-grade article { display:grid; align-content:start; gap:10px; padding:30px; border-radius:26px; background:var(--papel); box-shadow:0 14px 34px rgba(11,26,38,.07);
   transition:transform .25s ease, box-shadow .25s ease; }
-.md-grade article:hover { transform:translateY(-6px); box-shadow:0 26px 54px rgba(12,26,38,.14); }
+.md-grade article:hover { transform:translateY(-6px); box-shadow:0 26px 54px rgba(11,26,38,.14); }
 .md-icone { display:grid; place-items:center; width:52px; height:52px; border-radius:18px; background:linear-gradient(150deg,rgba(35,168,160,.16),rgba(201,164,106,.18)); }
 .md-icone svg { width:26px; height:26px; fill:none; stroke:#15606a; stroke-width:1.8; stroke-linecap:round; }
 .md-grade h3 { margin:6px 0 0; font-size:22px; }
 .md-grade a { color:#15606a; font-weight:650; font-size:14px; text-decoration:none; }
 .md-grade a:hover { text-decoration:underline; }
 .md-visita { margin:0 6vw; padding:76px; border-radius:44px; color:#fff;
-  background:radial-gradient(640px 280px at 102% 0%, rgba(201,164,106,.28), transparent 55%), linear-gradient(160deg,#143546,#0b2130);
-  box-shadow:0 40px 80px rgba(12,26,38,.28); }
+  background:radial-gradient(640px 280px at 102% 0%, rgba(201,164,106,.28), transparent 55%), linear-gradient(160deg,#143546,#0a1f2d);
+  box-shadow:0 40px 80px rgba(11,26,38,.28); }
 .md-visita h2 { max-width:15ch; color:#fff; }
 .md-visita ol { display:grid; grid-template-columns:1fr 1fr; gap:26px 36px; margin:40px 0 0; padding:0; list-style:none; }
 .md-visita li { display:grid; gap:7px; padding-top:20px; border-top:1px solid rgba(255,255,255,.16); }
@@ -457,8 +530,17 @@ const css = `
 .md-frase { display:grid; gap:16px; padding:116px 6vw; }
 .md-frase p { margin:0; font-family:Fraunces,Georgia,serif; font-size:clamp(40px,5.4vw,80px); font-weight:400; font-style:italic; line-height:1.02; letter-spacing:-.03em; }
 .md-frase span { color:var(--ouro); letter-spacing:.16em; text-transform:uppercase; font-size:13px; }
+.md-agenda { display:grid; grid-template-columns:1.1fr .9fr; gap:48px; align-items:start; }
+.md-horarios { display:grid; gap:12px; margin:30px 0 0; padding:0; list-style:none; }
+.md-horarios li { display:flex; align-items:baseline; justify-content:space-between; gap:18px; padding-bottom:12px; border-bottom:1px solid var(--linha); }
+.md-horarios strong { font-size:18px; }
+.md-horarios span { color:#5c6c79; }
+.md-nota { margin:18px 0 0; color:#6b7c8a; font-size:14px; }
+.md-local { padding:34px; border-radius:30px; background:var(--papel); box-shadow:0 20px 44px rgba(11,26,38,.09); }
+.md-local strong { display:block; font-family:Fraunces,Georgia,serif; font-size:34px; }
+.md-local-tel { display:inline-block; margin-top:10px; color:var(--tinta); font-size:26px; text-decoration:none; }
 .md-faq { display:grid; gap:12px; }
-.md-faq details { padding:22px 26px; border-radius:22px; background:var(--papel); box-shadow:0 12px 28px rgba(12,26,38,.07); }
+.md-faq details { padding:22px 26px; border-radius:22px; background:var(--papel); box-shadow:0 12px 28px rgba(11,26,38,.07); }
 .md-faq summary { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:19px; font-weight:600; cursor:pointer; list-style:none; }
 .md-faq summary::-webkit-details-marker { display:none; }
 .md-faq summary i { flex:none; width:22px; height:22px; border-radius:50%; background:rgba(31,143,143,.14); position:relative; }
@@ -467,7 +549,7 @@ const css = `
 .md-faq details[open] summary i::after { transform:translateY(-50%) rotate(0); }
 .md-faq p { margin:14px 0 0; }
 .md-chamada { position:relative; display:grid; grid-template-columns:1fr 1fr; gap:56px; margin:0 6vw; padding:72px; border-radius:44px; overflow:hidden; color:#fff;
-  background:linear-gradient(150deg,#164054,#0b2130); box-shadow:0 40px 90px rgba(12,26,38,.3); }
+  background:linear-gradient(150deg,#164054,#0a1f2d); box-shadow:0 40px 90px rgba(11,26,38,.3); }
 .md-chamada-brilho { position:absolute; top:-40%; right:-10%; width:60%; height:140%; background:radial-gradient(circle,rgba(35,168,160,.32),transparent 62%); filter:blur(10px); }
 .md-chamada > div { position:relative; }
 .md-chamada h2 { color:#fff; }
@@ -489,9 +571,10 @@ const css = `
 .md-whatsapp svg { width:28px; height:28px; fill:#fff; }
 @media (max-width:1040px) {
   .md-nav nav { display:none; }
-  .md-hero, .md-sobre, .md-grade, .md-visita ol, .md-chamada { grid-template-columns:1fr; }
+  .md-hero, .md-sobre, .md-grade, .md-visita ol, .md-chamada, .md-motivos, .md-agenda { grid-template-columns:1fr; }
   .md-hero { padding:44px 20px 24px; }
-  .md-sobre, .md-tratamentos, .md-duvidas, .md-frase { padding:68px 20px; }
+  .md-motivos { padding:56px 20px 0; }
+  .md-sobre, .md-tratamentos, .md-duvidas, .md-frase, .md-agenda { padding:68px 20px; }
   .md-visita, .md-chamada { margin:0 20px; padding:38px 24px; border-radius:32px; }
   .md-sobre-arte { min-height:360px; }
   .md-cartao-vidro { inset:22px; padding:22px; }
