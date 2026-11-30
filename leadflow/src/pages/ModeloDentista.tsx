@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { hideBootLoader } from "@/lib/bootLoader";
 
 interface DadosModelo {
   nome: string;
@@ -132,6 +133,8 @@ export default function ModeloDentista() {
   const raiz = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // O visitante do modelo não espera o LeadFlow: o loading do app sai na hora.
+    hideBootLoader();
     const anterior = document.body.style.background;
     document.body.style.background = "#0b1a26";
     return () => {

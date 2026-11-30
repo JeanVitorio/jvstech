@@ -83,7 +83,15 @@ const App = () => (
                       <Route path="/signup" element={<Signup />} />
                       <Route path="/forgot-password" element={<ForgotPassword />} />
                       <Route path="/reset-password" element={<ResetPassword />} />
-                      <Route path="/modelo/:slug" element={<ModeloDentista />} />
+                      {/* O site modelo abre com a marca da clínica, sem o loading do LeadFlow. */}
+                      <Route
+                        path="/modelo/:slug"
+                        element={
+                          <Suspense fallback={<div style={{ minHeight: "100vh", background: "#f5f1ea" }} />}>
+                            <ModeloDentista />
+                          </Suspense>
+                        }
+                      />
                       <Route
                         element={
                           <Protected>
