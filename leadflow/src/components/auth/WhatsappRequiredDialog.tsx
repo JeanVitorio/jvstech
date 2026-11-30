@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { AlertCircle, MessageCircle } from "lucide-react";
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,8 @@ export function WhatsappRequiredDialog() {
   const [whatsapp, setWhatsapp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Fechar só adia o pedido: ele volta no próximo acesso.
+  const [aberto, setAberto] = useState(true);
 
   if (!user || isValidBrazilianWhatsapp(user.phone)) return null;
 
@@ -36,18 +38,18 @@ export function WhatsappRequiredDialog() {
   }
 
   return (
-    <AlertDialog open>
-      <AlertDialogContent onEscapeKeyDown={(event) => event.preventDefault()}>
-        <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-center gap-2">
+    <Dialog open={aberto} onOpenChange={setAberto}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
             <MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />
             Informe seu WhatsApp
-          </AlertDialogTitle>
-          <AlertDialogDescription>
+          </DialogTitle>
+          <DialogDescription>
             Precisamos do seu WhatsApp para falar com você sobre sua conta, suporte e novidades do
             LeadFlow.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+          </DialogDescription>
+        </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="required-whatsapp">WhatsApp</Label>
@@ -76,7 +78,7 @@ export function WhatsappRequiredDialog() {
             {busy ? "Salvando..." : "Salvar e continuar"}
           </Button>
         </form>
-      </AlertDialogContent>
-    </AlertDialog>
+      </DialogContent>
+    </Dialog>
   );
 }
