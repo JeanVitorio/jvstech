@@ -483,7 +483,7 @@ export default function ModeloDentista() {
 
       {conversa && (
         <a className="md-whatsapp" href={conversa} aria-label="Abrir WhatsApp">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.4a10 10 0 0 0 4.65 1.15h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 14.04c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.12.1-1.81-.11-.42-.13-.95-.3-1.64-.59-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.26.64-.38 1.02-.38.12 0 .23 0 .33.01.3.01.45-.02.68.52.24.58.83 2 .9 2.15.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.29.37-.42.49-.14.13-.28.28-.12.54.16.26.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.26.13.42.11.57-.07.16-.19.67-.78.85-1.05.18-.26.36-.22.6-.13.24.1 1.53.72 1.79.85.26.13.44.19.5.3.07.1.07.61-.17 1.29z" /></svg>
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.83c0 1.74.46 3.44 1.34 4.94L2 22l5.39-1.4a10 10 0 0 0 4.65 1.15h.01c5.46 0 9.89-4.4 9.89-9.83C21.94 6.4 17.5 2 12.04 2zm5.76 14.04c-.24.68-1.4 1.3-1.94 1.38-.5.07-1.12.1-1.81-.11-.42-.13-.95-.3-1.64-.59-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.16-1.54-1.16-2.94s.73-2.08 1-2.37c.24-.26.64-.38 1.02-.38.12 0 .23 0 .33.01.3.01.45-.02.68.52.24.58.83 2 .9 2.15.07.14.12.31.02.5-.1.19-.14.31-.28.48-.14.16-.29.37-.42.49-.14.13-.28.28-.12.54.16.26.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.26.13.42.11.57-.07.16-.19.67-.78.85-1.05.18-.26.36-.22.6-.13.24.1 1.53.72 1.79.85.26.13.44.19.5.3.07.1.07.61-.17 1.29z" /></svg>
           <span>Agendar</span>
         </a>
       )}
@@ -653,10 +653,11 @@ const css = `
 .md-rodape strong { display:block; margin-top:14px; color:var(--tinta); font-size:21px; }
 .md-rodape p { margin:4px 0 0; }
 .md-rodape a { color:#15606a; }
-.md-whatsapp { position:fixed; right:22px; bottom:22px; z-index:9; display:flex; align-items:center; gap:10px; padding:14px 20px 14px 16px; border-radius:999px;
-  background:linear-gradient(135deg,#2ab06a,#128a4f); color:#fff; font-weight:650; text-decoration:none; box-shadow:0 20px 44px rgba(18,138,79,.4); transition:transform .22s ease; }
+.md-whatsapp { position:fixed; inset:auto 22px 22px auto; z-index:9; display:inline-flex; align-items:center; gap:10px; width:max-content; max-width:calc(100vw - 44px);
+  padding:14px 20px 14px 16px; border-radius:999px;
+  background:linear-gradient(135deg,#2ab06a,#128a4f); color:#fff; font-weight:650; white-space:nowrap; text-decoration:none; box-shadow:0 20px 44px rgba(18,138,79,.4); transition:transform .22s ease; }
 .md-whatsapp:hover { transform:translateY(-3px); }
-.md-whatsapp svg { width:28px; height:28px; fill:#fff; }
+.md-whatsapp svg { flex:none; width:28px; height:28px; fill:#fff; }
 @media (max-width:1040px) {
   .md-nav nav { display:none; }
   .md-hero, .md-sobre, .md-grade, .md-visita ol, .md-chamada, .md-motivos, .md-agenda { grid-template-columns:1fr; }
