@@ -19,8 +19,29 @@ const db = supabase as unknown as {
   }>;
 };
 
+const cuidados = [
+  ["Avaliação", "A primeira conversa, com tempo para ouvir o que o paciente procura."],
+  ["Prevenção", "Retornos e orientação para manter o cuidado em dia."],
+  ["Estética", "Um sorriso apresentado com discrição, sem promessa exagerada."],
+  ["Rotina", "Acompanhamento claro para quem já é paciente do consultório."],
+  ["Agenda", "Horário combinado pelo WhatsApp, do jeito mais direto."],
+  ["Chegada", "Cidade e mapa juntos, para a visita não virar dúvida."],
+];
+
 function apenasDigitos(valor?: string | null) {
   return (valor ?? "").replace(/\D/g, "");
+}
+
+function formatarTelefone(valor?: string | null) {
+  let digitos = apenasDigitos(valor);
+  if (!digitos) return "";
+  if (digitos.startsWith("55") && digitos.length > 11) digitos = digitos.slice(2);
+  digitos = digitos.slice(0, 11);
+  const ddd = digitos.slice(0, 2);
+  const resto = digitos.slice(2);
+  if (digitos.length < 10) return valor?.trim() || digitos;
+  if (resto.length <= 8) return `(${ddd}) ${resto.slice(0, 4)}-${resto.slice(4)}`;
+  return `(${ddd}) ${resto.slice(0, 5)}-${resto.slice(5)}`;
 }
 
 function monograma(nome: string) {
@@ -41,7 +62,7 @@ export default function ModeloDentista() {
 
   useEffect(() => {
     const anterior = document.body.style.background;
-    document.body.style.background = "#f6f3ee";
+    document.body.style.background = "#f4f1eb";
     return () => {
       document.body.style.background = anterior;
     };
@@ -71,19 +92,15 @@ export default function ModeloDentista() {
     });
   }, [busca, slug]);
 
-  if (estado === "carregando") {
-    return <main className="md">Carregando o consultório...</main>;
-  }
-  if (estado === "ausente" || !dados) {
-    return <main className="md">Este modelo não está disponível.</main>;
-  }
+  if (estado === "carregando") return <main className="md">Carregando o consultório...</main>;
+  if (estado === "ausente" || !dados) return <main className="md">Este modelo não está disponível.</main>;
 
   const cidade = dados.cidade?.trim() || "sua cidade";
   const whatsapp = apenasDigitos(dados.whatsapp || dados.telefone);
+  const telefone = formatarTelefone(dados.telefone || dados.whatsapp);
   const conversa = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Olá, gostaria de agendar um horário na ${dados.nome}.`)}`
     : null;
-  const telefoneVisivel = dados.telefone?.trim() || dados.whatsapp?.trim() || "";
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Dentist",
@@ -91,7 +108,7 @@ export default function ModeloDentista() {
     address: dados.cidade
       ? { "@type": "PostalAddress", addressLocality: dados.cidade, addressCountry: "BR" }
       : undefined,
-    telephone: telefoneVisivel || undefined,
+    telephone: dados.telefone || dados.whatsapp || undefined,
     url: window.location.href,
   };
 
@@ -99,126 +116,153 @@ export default function ModeloDentista() {
     <div className="md">
       <style>{css}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
       <p className="md-faixa">Modelo de demonstração · proposta visual da JVS Soluções</p>
 
       <header className="md-nav">
         <a className="md-logo" href="#topo">
           <span>{monograma(dados.nome)}</span>
-          {dados.nome}
+          <em>{dados.nome}</em>
         </a>
         <nav>
+          <a href="#consultorio">Consultório</a>
           <a href="#cuidado">Cuidado</a>
-          <a href="#visita">A visita</a>
+          <a href="#visita">Visita</a>
           <a href="#contato">Contato</a>
         </nav>
-        {conversa && <a className="md-nav-cta" href={conversa}>Agendar</a>}
+        {conversa && <a className="md-nav-cta" href={conversa}>Agendar horário</a>}
       </header>
 
       <main id="topo">
         <section className="md-hero">
-          <div>
-            <p className="md-kicker">Odontologia · {cidade}</p>
+          <div className="md-hero-copy">
+            <p className="md-kicker">Odontologia em {cidade}</p>
             <h1>{dados.nome}</h1>
             <p className="md-lead">
-              Um consultório apresentado com a calma e a clareza que o paciente espera
-              antes de marcar a primeira visita em {cidade}.
+              Cuidado odontológico com uma apresentação silenciosa e precisa.
+              O paciente vê o nome, a cidade e o caminho para chamar, antes mesmo de sair de casa.
             </p>
             <div className="md-acoes">
               {conversa && <a className="md-btn" href={conversa}>Falar no WhatsApp</a>}
-              {dados.mapa && <a className="md-btn md-btn-claro" href={dados.mapa}>Como chegar</a>}
+              <a className="md-btn md-btn-claro" href="#contato">Ver o contato</a>
             </div>
           </div>
           <aside className="md-painel">
-            <p className="md-painel-olho">Consultório</p>
-            <strong>{monograma(dados.nome)}</strong>
+            <div className="md-painel-topo">
+              <span>{monograma(dados.nome)}</span>
+              <p>Consultório</p>
+            </div>
             <h2>{dados.nome}</h2>
-            <p>{cidade}</p>
-            {telefoneVisivel && <p className="md-painel-tel">{telefoneVisivel}</p>}
+            <ul>
+              <li><small>Cidade</small><b>{cidade}</b></li>
+              <li><small>Especialidade</small><b>{dados.nicho?.trim() || "Odontologia"}</b></li>
+              {telefone && <li><small>Telefone</small><b className="md-numero">{telefone}</b></li>}
+            </ul>
           </aside>
         </section>
 
-        <section className="md-dados">
-          <article>
-            <span>Cidade</span>
-            <strong>{cidade}</strong>
-          </article>
-          <article>
-            <span>Contato</span>
-            <strong>{telefoneVisivel || "Pelo WhatsApp"}</strong>
-          </article>
-          <article>
-            <span>Atendimento</span>
-            <strong>{dados.nicho?.trim() || "Odontologia"}</strong>
-          </article>
+        <section className="md-faixa-dados">
+          <p>{dados.nome}</p>
+          <p>{cidade}</p>
+          <p>{dados.nicho?.trim() || "Atendimento odontológico"}</p>
+          {telefone && <p className="md-numero">{telefone}</p>}
         </section>
 
-        <section id="cuidado" className="md-bloco">
+        <section id="consultorio" className="md-split">
+          <div className="md-split-visual">
+            <span>{monograma(dados.nome)}</span>
+            <p>Um espaço pensado para transmitir calma antes da cadeira.</p>
+          </div>
+          <div>
+            <p className="md-kicker">O consultório</p>
+            <h2>A {dados.nome} merece uma porta de entrada à altura.</h2>
+            <p>
+              Em {cidade}, o paciente decide em poucos segundos se a clínica parece
+              organizada. Esta página guarda o nome, o lugar e o telefone com o
+              mesmo cuidado de uma recepção bem arrumada.
+            </p>
+            <p>
+              Não há número inventado nem história de fundação. O que aparece é o
+              que a clínica já tornou público, composto como um consultório que se leva a sério.
+            </p>
+            {dados.mapa && <a className="md-link" href={dados.mapa}>Abrir a localização no mapa</a>}
+          </div>
+        </section>
+
+        <section id="cuidado" className="md-cuidado">
           <div className="md-intro">
             <p className="md-kicker">O cuidado</p>
-            <h2>Uma presença à altura do consultório.</h2>
-            <p>
-              A {dados.nome} atende em {cidade}. Esta página organiza o essencial
-              para o paciente encontrar, confiar e chamar. Horários e procedimentos
-              específicos ficam para a clínica confirmar.
-            </p>
+            <h2>Seis motivos para o paciente permanecer na página.</h2>
           </div>
-          <div className="md-cards">
-            <article>
-              <span>01</span>
-              <h3>Primeira conversa</h3>
-              <p>O paciente entende quem atende e chama no WhatsApp sem procurar o número.</p>
-            </article>
-            <article>
-              <span>02</span>
-              <h3>Visita com clareza</h3>
-              <p>Cidade e mapa aparecem juntos, para a chegada ao consultório ser simples.</p>
-            </article>
-            <article>
-              <span>03</span>
-              <h3>Acompanhamento</h3>
-              <p>O site guarda o contato da clínica para o retorno, do jeito que um consultório sério se apresenta.</p>
-            </article>
+          <div className="md-grade">
+            {cuidados.map(([titulo, texto], indice) => (
+              <article key={titulo}>
+                <span>{String(indice + 1).padStart(2, "0")}</span>
+                <h3>{titulo}</h3>
+                <p>{texto}</p>
+              </article>
+            ))}
           </div>
         </section>
 
         <section id="visita" className="md-visita">
           <div>
             <p className="md-kicker md-kicker-claro">A visita</p>
-            <h2>Do primeiro contato ao consultório.</h2>
+            <h2>Três passos, sem pressa e sem formulário escondido.</h2>
           </div>
           <ol>
-            <li><strong>Encontra</strong><span>O nome da clínica aparece com a cidade, sem parecer anúncio genérico.</span></li>
-            <li><strong>Confia</strong><span>O visual é limpo, sóbrio e fácil de ler no celular.</span></li>
-            <li><strong>Chama</strong><span>O WhatsApp fica à mão em qualquer ponto da página.</span></li>
+            <li>
+              <strong>Reconhece a clínica</strong>
+              <span>O nome {dados.nome} abre a página, com {cidade} logo ao lado.</span>
+            </li>
+            <li>
+              <strong>Confere o contato</strong>
+              <span>{telefone ? `O telefone ${telefone} aparece legível, em fonte de texto, não de título.` : "O WhatsApp fica visível para a conversa começar."}</span>
+            </li>
+            <li>
+              <strong>Chama quando quiser</strong>
+              <span>O botão verde acompanha a rolagem e abre a conversa com a clínica.</span>
+            </li>
           </ol>
+        </section>
+
+        <section className="md-citacao">
+          <p>Um sorriso começa a ser cuidado quando o consultório parece fácil de encontrar.</p>
+          <span>{dados.nome} · {cidade}</span>
         </section>
 
         <section id="contato" className="md-contato">
           <div>
             <p className="md-kicker">Contato</p>
-            <h2>Fale com a {dados.nome}.</h2>
-            <p>{cidade}</p>
-            {telefoneVisivel && <p className="md-tel">{telefoneVisivel}</p>}
+            <h2>Fale com a recepção.</h2>
+            <p className="md-cidade">{cidade}</p>
+            {telefone && <p className="md-numero md-numero-grande">{telefone}</p>}
             <div className="md-acoes">
               {conversa && <a className="md-btn" href={conversa}>Chamar no WhatsApp</a>}
-              {dados.mapa && <a className="md-btn md-btn-claro" href={dados.mapa}>Abrir o mapa</a>}
+              {dados.mapa && <a className="md-btn md-btn-claro" href={dados.mapa}>Como chegar</a>}
             </div>
           </div>
           <form onSubmit={(evento) => evento.preventDefault()}>
             <p>Pedido de horário ilustrativo. Esta demonstração não envia os dados.</p>
             <label>Nome<input placeholder="Seu nome" aria-label="Seu nome" /></label>
-            <label>WhatsApp<input placeholder="Seu WhatsApp" aria-label="Seu WhatsApp" /></label>
+            <label>WhatsApp<input placeholder="(00) 00000-0000" aria-label="Seu WhatsApp" /></label>
+            <label>Mensagem<textarea placeholder="Prefiro um horário de manhã" aria-label="Mensagem" rows={4} /></label>
             <button type="button" disabled>Enviar pedido</button>
           </form>
         </section>
       </main>
 
       <footer className="md-rodape">
-        {recusado
-          ? <p>Pedido registrado. Esta empresa não será mais contatada por esta prospecção.</p>
-          : <p><a href="?recusar=1">Não quero mais ser contatado</a></p>}
-        <p>Modelo de demonstração · JVS Soluções · Pato Branco-PR</p>
+        <div>
+          <strong>{dados.nome}</strong>
+          <p>{cidade}</p>
+          {telefone && <p className="md-numero">{telefone}</p>}
+        </div>
+        <div>
+          {recusado
+            ? <p>Pedido registrado. Esta empresa não será mais contatada por esta prospecção.</p>
+            : <p><a href="?recusar=1">Não quero mais ser contatado</a></p>}
+          <p>Modelo de demonstração · JVS Soluções · Pato Branco-PR</p>
+        </div>
       </footer>
 
       {conversa && (
@@ -234,205 +278,92 @@ export default function ModeloDentista() {
 
 const css = `
 .md {
-  --ink: #102033;
-  --navy: #16324a;
-  --teal: #1d6d74;
-  --mint: #e7f3ee;
-  --cream: #f6f3ee;
-  --gold: #a68456;
-  --line: rgba(16, 32, 51, 0.12);
+  --ink: #122033;
+  --navy: #17344b;
+  --teal: #1c6f76;
+  --cream: #f4f1eb;
+  --gold: #9c7b4b;
+  --line: rgba(18, 32, 51, 0.12);
   min-height: 100vh;
   background:
-    radial-gradient(900px 420px at 100% -10%, rgba(29, 109, 116, 0.16), transparent 60%),
+    radial-gradient(880px 380px at 100% 0%, rgba(28, 111, 118, 0.14), transparent 55%),
     var(--cream);
   color: var(--ink);
   font-family: "Sora", "Segoe UI", sans-serif;
 }
 .md * { box-sizing: border-box; }
-.md-faixa {
-  margin: 0;
-  padding: 8px 16px;
-  background: var(--navy);
-  color: #d7efe8;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-align: center;
-  text-transform: uppercase;
-}
-.md-nav {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 7vw;
-  background: rgba(246, 243, 238, 0.92);
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(16px);
-}
-.md-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink);
-  font-weight: 650;
-  text-decoration: none;
-}
-.md-logo span, .md-painel strong {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--navy);
-  color: #f3e7d4;
-  font-size: 14px;
-}
-.md-nav nav { display: flex; gap: 22px; }
-.md-nav a { color: var(--ink); text-decoration: none; font-size: 14px; }
-.md-nav-cta, .md-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 0 18px;
-  border-radius: 999px;
-  background: var(--teal);
-  color: white;
-  font-weight: 700;
-  text-decoration: none;
-}
-.md-btn-claro {
-  background: transparent;
-  color: var(--navy);
-  box-shadow: inset 0 0 0 1px rgba(22, 50, 74, 0.28);
-}
-.md-hero, .md-bloco, .md-contato, .md-rodape { padding: 72px 7vw; }
-.md-hero {
-  display: grid;
-  grid-template-columns: 1.3fr 0.7fr;
-  gap: 48px;
-  align-items: end;
-}
-.md-kicker {
-  margin: 0 0 14px;
-  color: var(--gold);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.md-kicker-claro { color: #d7c4a4; }
-.md h1 {
-  margin: 0;
-  max-width: 11ch;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(46px, 6vw, 84px);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-}
-.md h2 {
-  margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(32px, 4vw, 52px);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-.md-lead, .md-intro p, .md-cards p, .md-visita span, .md-contato p {
-  color: #4d5d6d;
-  font-size: 16px;
-  line-height: 1.65;
-}
-.md-lead { max-width: 38rem; }
-.md-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.md-painel {
-  padding: 32px;
-  border-radius: 28px;
-  background:
-    linear-gradient(160deg, rgba(255,255,255,0.08), transparent 40%),
-    var(--navy);
-  color: white;
-  box-shadow: 0 30px 70px rgba(16, 32, 51, 0.18);
-}
-.md-painel-olho { margin: 0 0 28px; color: #d7c4a4; letter-spacing: 0.14em; text-transform: uppercase; font-size: 12px; }
-.md-painel strong { width: 72px; height: 72px; border-radius: 22px; font-size: 24px; }
-.md-painel h2 { margin: 22px 0 8px; color: white; font-size: 34px; }
-.md-painel p { margin: 0; color: #d5e4ea; }
-.md-painel-tel { margin-top: 18px !important; color: white !important; font-size: 20px; }
-.md-dados {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  margin: 0 7vw 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--line);
-}
-.md-dados article { padding: 22px 24px; background: white; }
-.md-dados span { display: block; margin-bottom: 6px; color: var(--gold); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
-.md-bloco { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; }
-.md-cards { display: grid; gap: 14px; }
-.md-cards article, .md-contato form {
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: white;
-}
-.md-cards span, .md-visita strong { color: var(--teal); }
-.md-cards h3 { margin: 10px 0; font-size: 22px; }
-.md-visita {
-  display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: 32px;
-  margin: 0 7vw;
-  padding: 56px;
-  border-radius: 32px;
-  background: var(--navy);
-  color: white;
-}
-.md-visita h2, .md-visita li { color: white; }
-.md-visita ol { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
-.md-visita li { display: grid; gap: 4px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.14); }
-.md-visita span { color: #c9d7df; }
-.md-contato { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
-.md-tel { color: var(--ink) !important; font-family: Georgia, serif; font-size: 32px !important; }
-.md-contato form { display: grid; gap: 12px; }
-.md-contato label { display: grid; gap: 6px; font-size: 13px; color: #4d5d6d; }
-.md-contato input, .md-contato button {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font: inherit;
-}
-.md-contato button { background: var(--navy); color: white; }
-.md-rodape { padding-top: 10px; color: #6b7c8c; font-size: 13px; }
+.md-faixa { margin: 0; padding: 9px 16px; background: var(--navy); color: #d7efe8; font-size: 11px; letter-spacing: 0.16em; text-align: center; text-transform: uppercase; }
+.md-nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 8vw; background: rgba(244, 241, 235, 0.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(16px); }
+.md-logo { display: flex; align-items: center; gap: 12px; max-width: 46vw; color: var(--ink); font-style: normal; font-weight: 650; text-decoration: none; }
+.md-logo em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-logo span, .md-painel-topo span, .md-split-visual span { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--navy); color: #f4e7d4; font-size: 14px; font-weight: 700; }
+.md-nav nav { display: flex; gap: 26px; }
+.md-nav a { color: var(--ink); font-size: 14px; text-decoration: none; }
+.md-nav-cta, .md-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--teal); color: white; font-weight: 700; text-decoration: none; }
+.md-btn-claro { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1.5px rgba(23, 52, 75, 0.28); }
+.md-hero, .md-split, .md-cuidado, .md-contato { padding: 88px 8vw; }
+.md-hero { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 56px; align-items: end; min-height: 78vh; }
+.md-kicker { margin: 0 0 18px; color: var(--gold); font-size: 12px; font-weight: 750; letter-spacing: 0.18em; text-transform: uppercase; }
+.md-kicker-claro { color: #e4d3b8; }
+.md h1, .md h2, .md-citacao p { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -0.035em; }
+.md h1 { max-width: 12ch; font-size: clamp(58px, 7vw, 104px); line-height: 0.9; }
+.md h2 { font-size: clamp(36px, 4vw, 62px); line-height: 1.02; }
+.md-lead, .md-split p, .md-grade p, .md-visita span, .md-contato form p { color: #516273; font-size: 17px; line-height: 1.7; }
+.md-lead { max-width: 40rem; margin-top: 22px; }
+.md-acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.md-painel { padding: 28px; border-radius: 30px; background: linear-gradient(165deg, rgba(255,255,255,0.08), transparent 42%), var(--navy); color: white; box-shadow: 0 34px 80px rgba(18, 32, 51, 0.2); }
+.md-painel-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+.md-painel-topo p { margin: 0; color: #e4d3b8; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+.md-painel h2 { color: white; font-size: 40px; }
+.md-painel ul { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; }
+.md-painel li { display: grid; gap: 4px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14); }
+.md-painel small { color: #d5e4ea; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.md-painel b { font-weight: 600; }
+.md-numero { font-family: "Sora", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; letter-spacing: 0.01em; font-weight: 620; }
+.md-numero-grande { margin: 8px 0 0; color: var(--ink); font-size: 40px; line-height: 1.15; }
+.md-faixa-dados { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 18px; margin: 0 8vw; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.md-faixa-dados p { margin: 0; font-size: 15px; }
+.md-split { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 64px; align-items: center; }
+.md-split-visual { display: flex; flex-direction: column; justify-content: space-between; min-height: 460px; padding: 32px; border-radius: 32px; background: linear-gradient(180deg, #e7f3ef, #f7f1e6 70%); }
+.md-split-visual span { width: 84px; height: 84px; border-radius: 26px; font-size: 28px; }
+.md-split-visual p { max-width: 16ch; margin: 0; font-family: Georgia, serif; font-size: 34px; line-height: 1.15; color: var(--navy); }
+.md-link { display: inline-block; margin-top: 18px; color: var(--teal); font-weight: 700; }
+.md-cuidado { display: grid; gap: 36px; }
+.md-intro { max-width: 40rem; }
+.md-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.md-grade article, .md-contato form { padding: 26px; border: 1px solid var(--line); border-radius: 24px; background: white; }
+.md-grade span { color: var(--gold); font-size: 13px; letter-spacing: 0.14em; }
+.md-grade h3 { margin: 18px 0 8px; font-size: 24px; }
+.md-visita { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; margin: 0 8vw 20px; padding: 64px; border-radius: 36px; background: var(--navy); color: white; }
+.md-visita h2 { color: white; }
+.md-visita ol { display: grid; gap: 22px; margin: 0; padding: 0; list-style: none; }
+.md-visita li { display: grid; gap: 6px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.14); }
+.md-visita strong { font-size: 22px; }
+.md-visita span { color: #d5e1e8; }
+.md-citacao { padding: 92px 8vw; }
+.md-citacao p { max-width: 16ch; font-size: clamp(40px, 5vw, 72px); line-height: 0.98; }
+.md-citacao span { display: block; margin-top: 22px; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; font-size: 13px; }
+.md-contato { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: start; }
+.md-cidade { margin-bottom: 0; color: #516273; }
+.md-contato form { display: grid; gap: 14px; }
+.md-contato label { display: grid; gap: 7px; color: #516273; font-size: 13px; }
+.md-contato input, .md-contato textarea, .md-contato button { width: 100%; border: 1px solid var(--line); border-radius: 14px; font: inherit; }
+.md-contato input, .md-contato textarea { padding: 14px; background: #fbfaf7; }
+.md-contato button { min-height: 50px; background: var(--navy); color: white; }
+.md-rodape { display: flex; justify-content: space-between; gap: 24px; padding: 28px 8vw 110px; border-top: 1px solid var(--line); color: #66788a; font-size: 14px; }
+.md-rodape strong { color: var(--ink); }
 .md-rodape a { color: var(--teal); }
-.md-whatsapp {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  width: 62px;
-  height: 62px;
-  place-items: center;
-  border-radius: 50%;
-  background: #1f8f55;
-  box-shadow: 0 16px 34px rgba(31, 143, 85, 0.35);
-}
+.md-whatsapp { position: fixed; right: 20px; bottom: 20px; z-index: 6; display: grid; width: 64px; height: 64px; place-items: center; border-radius: 50%; background: #1f8f55; box-shadow: 0 16px 34px rgba(31, 143, 85, 0.35); }
 .md-whatsapp svg { width: 32px; height: 32px; fill: white; }
-@media (max-width: 860px) {
+@media (max-width: 980px) {
   .md-nav nav { display: none; }
-  .md-hero, .md-bloco, .md-visita, .md-contato, .md-dados { grid-template-columns: 1fr; }
-  .md-hero, .md-bloco, .md-contato, .md-rodape { padding: 48px 20px; }
-  .md-dados, .md-visita { margin-left: 20px; margin-right: 20px; }
-  .md-visita { padding: 32px 22px; }
-  .md h1 { max-width: none; }
+  .md-hero, .md-split, .md-grade, .md-visita, .md-contato, .md-faixa-dados, .md-rodape { grid-template-columns: 1fr; }
+  .md-hero { min-height: 0; padding: 48px 20px; }
+  .md-split, .md-cuidado, .md-contato { padding: 56px 20px; }
+  .md-faixa-dados, .md-visita { margin-left: 20px; margin-right: 20px; }
+  .md-visita, .md-citacao, .md-rodape { padding-left: 20px; padding-right: 20px; }
+  .md-split-visual { min-height: 280px; }
+  .md h1, .md-citacao p { max-width: none; }
+  .md-numero-grande { font-size: 32px; }
 }
 `;
