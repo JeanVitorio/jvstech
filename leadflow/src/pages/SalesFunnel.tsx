@@ -185,7 +185,13 @@ export default function SalesFunnel() {
     const [s, l, a] = await Promise.all([
       supabase.from("lead_stages").select("*").order("position"),
       leadQuery,
-      supabase.from("lead_activities").select("*").order("occurred_at", { ascending: false }),
+      // O histórico completo não cabe na abertura: as recentes bastam e o
+      // restante é buscado ao abrir o lead.
+      supabase
+        .from("lead_activities")
+        .select("*")
+        .order("occurred_at", { ascending: false })
+        .limit(300),
     ]);
     if (s.data) {
       const unique = new Map<string, Stage>();
@@ -266,6 +272,20 @@ export default function SalesFunnel() {
   function openLeadDialog(lead: Lead) {
     setOpenLead(lead);
     setLeadDraft(lead);
+    // A abertura traz só as atividades recentes; o histórico deste lead vem agora.
+    void supabase
+      .from("lead_activities")
+      .select("*")
+      .eq("lead_id", lead.id)
+      .order("occurred_at", { ascending: false })
+      .then(({ data }) => {
+        if (!data) return;
+        setActivities((atuais) => {
+          const porId = new Map(atuais.map((item) => [item.id, item]));
+          (data as Activity[]).forEach((item) => porId.set(item.id, item));
+          return [...porId.values()];
+        });
+      });
   }
 
   async function createLead() {

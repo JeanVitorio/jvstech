@@ -4,6 +4,7 @@ import {
   Pause,
   Pencil,
   Play,
+  RefreshCw,
   RotateCcw,
   Square,
   Trash2,
@@ -20,10 +21,13 @@ interface Props {
   item: MessageBotRuntime;
   busy?: boolean;
   canUseUnofficial: boolean;
+  // Recarrega somente este agente, sem recarregar a tela inteira.
+  atualizando?: boolean;
   onStart: () => void;
   onCommand: (command: MessageBotCommand) => void;
   onEdit: () => void;
   onDelete: () => void;
+  onAtualizar?: () => void;
 }
 
 const statusLabels: Record<string, string> = {
@@ -43,10 +47,12 @@ export function MessageBotCard({
   item,
   busy,
   canUseUnofficial,
+  atualizando,
   onStart,
   onCommand,
   onEdit,
   onDelete,
+  onAtualizar,
 }: Props) {
   const { config, session, runtime, control } = item;
   const status = runtime?.status ?? "idle";
@@ -65,7 +71,22 @@ export function MessageBotCard({
             {config.niche} · {config.max_messages_per_hour}/hora
           </p>
         </div>
-        <Badge variant="outline">{statusLabels[status] ?? status}</Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant="outline">{statusLabels[status] ?? status}</Badge>
+          {onAtualizar && (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-8 w-8"
+              title="Atualizar este agente"
+              aria-label="Atualizar este agente"
+              onClick={onAtualizar}
+              disabled={atualizando}
+            >
+              <RefreshCw className={`h-4 w-4 ${atualizando ? "animate-spin" : ""}`} />
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid sm:grid-cols-2 gap-3 text-sm">

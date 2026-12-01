@@ -61,6 +61,13 @@ export function useMessageBotOptions(ownerId?: string) {
   return { stages, niches };
 }
 
+// Recarrega os dados dos agentes sem trocar de tela nem piscar a página.
+export function useMessageBotRefresh() {
+  const client = useQueryClient();
+  return () =>
+    client.refetchQueries({ queryKey: ["message-bots"], type: "active" });
+}
+
 export function useMessageBotActions() {
   const client = useQueryClient();
   const invalidate = () =>

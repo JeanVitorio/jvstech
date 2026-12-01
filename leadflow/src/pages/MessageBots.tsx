@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { MessageCircle, Plus, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { MessageBotCard } from "@/components/message-bots/MessageBotCard";
+import { MessageOffice } from "@/components/message-bots/office/MessageOffice";
 import { MessageBotFormDialog } from "@/components/message-bots/MessageBotFormDialog";
-import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -37,6 +37,7 @@ import {
   useMessageBotActions,
   useMessageBotOptions,
   useMessageBotPermission,
+  useMessageBotRefresh,
   useMessageBots,
   useWhatsAppSessions,
 } from "@/hooks/useMessageBots";
@@ -66,9 +67,22 @@ export default function MessageBots() {
   const [starting, setStarting] = useState<MessageBotRuntime | null>(null);
   const [riskBot, setRiskBot] = useState<MessageBotRuntime | null>(null);
   const [runnerId, setRunnerId] = useState("");
+  const [abertoId, setAbertoId] = useState<string | null>(null);
+  const [atualizando, setAtualizando] = useState(false);
+  const recarregar = useMessageBotRefresh();
   const isLeader = user?.role === "leader";
   const canUseUnofficial = messageBotPermission.data === true;
   const visibleBots = canUseUnofficial ? (bots.data ?? []) : [];
+  const aberto = visibleBots.find((item) => item.config.id === abertoId) ?? null;
+
+  async function atualizarAgentes() {
+    setAtualizando(true);
+    try {
+      await recarregar();
+    } finally {
+      setAtualizando(false);
+    }
+  }
   const selectableUsers = isLeader
     ? users
     : users.filter((item) => item.id === user?.id);
@@ -150,17 +164,14 @@ export default function MessageBots() {
     setRiskBot(null);
   }
 
+  function novoAgente() {
+    setEditing(undefined);
+    setOwnerId(user?.id ?? "");
+    setFormOpen(true);
+  }
+
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6">
-      <PageHeader
-        title="Agentes de WhatsApp"
-        subtitle="Configure mensagens iniciais com agenda e limites controlados."
-        actions={
-          <Button onClick={() => { setEditing(undefined); setOwnerId(user?.id ?? ""); setFormOpen(true); }}>
-            <Plus className="w-4 h-4 mr-2" /> Novo agente
-          </Button>
-        }
-      />
+    <div className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-[1700px] flex-col p-4 sm:p-6">
       {bots.isLoading ? (
         <Card>
           <AppLoader variant="inline" label="Carregando agentes" />
@@ -169,31 +180,42 @@ export default function MessageBots() {
         <Card className="p-10 text-center text-destructive">
           Não foi possível carregar os agentes. Execute o SQL de instalação.
         </Card>
-      ) : !visibleBots.length ? (
-        <Card className="p-10 text-center">
-          <MessageCircle className="w-10 h-10 mx-auto mb-3 text-muted-foreground" />
-          <p className="font-medium">Nenhum agente de WhatsApp criado.</p>
-        </Card>
       ) : (
-        <div className="grid xl:grid-cols-2 gap-5">
-          {visibleBots.map((item) => (
+        <MessageOffice
+          runtimes={visibleBots}
+          selectedId={aberto?.config.id}
+          atualizando={atualizando}
+          onSelect={(item) => setAbertoId(item.config.id)}
+          onNovoAgente={novoAgente}
+          onAtualizar={atualizarAgentes}
+        />
+      )}
+
+      <Dialog open={Boolean(aberto)} onOpenChange={(open) => !open && setAbertoId(null)}>
+        <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{aberto?.config.name}</DialogTitle>
+          </DialogHeader>
+          {aberto && (
             <MessageBotCard
-              key={item.config.id}
-              item={item}
+              item={aberto}
               busy={actions.command.isPending}
               canUseUnofficial={canUseUnofficial}
-              onStart={() => requestStart(item)}
-              onCommand={(value) => command(item, value)}
+              atualizando={atualizando}
+              onAtualizar={atualizarAgentes}
+              onStart={() => requestStart(aberto)}
+              onCommand={(value) => command(aberto, value)}
               onEdit={() => {
-                setEditing(item.config);
-                setOwnerId(item.config.lead_owner_id);
+                setEditing(aberto.config);
+                setOwnerId(aberto.config.lead_owner_id);
+                setAbertoId(null);
                 setFormOpen(true);
               }}
-              onDelete={() => remove(item.config)}
+              onDelete={() => remove(aberto.config)}
             />
-          ))}
-        </div>
-      )}
+          )}
+        </DialogContent>
+      </Dialog>
 
       <MessageBotFormDialog
         open={formOpen}

@@ -33,7 +33,18 @@ const Faq = lazy(() => import("./pages/Faq"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const ModeloDentista = lazy(() => import("./pages/ModeloDentista"));
 
-const queryClient = new QueryClient();
+// Os dados do painel mudam devagar: reaproveitar o que já veio evita uma
+// rajada de consultas a cada troca de tela.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth();
