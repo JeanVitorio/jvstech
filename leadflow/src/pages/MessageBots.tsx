@@ -86,11 +86,13 @@ export default function MessageBots() {
   const selectableUsers = isLeader
     ? users
     : users.filter((item) => item.id === user?.id);
-  const availableRunners = starting?.session.runner_id
-    ? (runners.data ?? []).filter(
-        (runner) => runner.id === starting.session.runner_id,
-      )
-    : runners.data ?? [];
+  // Todos os PCs com o app aberto podem receber o agente. Antes a lista ficava
+  // presa ao PC da última conexão, e com ele desligado não havia onde iniciar.
+  const availableRunners = runners.data ?? [];
+  const runnerDaSessao = starting?.session.runner_id ?? null;
+  const trocandoDePc = Boolean(
+    runnerId && runnerDaSessao && runnerId !== runnerDaSessao,
+  );
 
   async function save(form: MessageBotFormData) {
     if (!user) return;
@@ -159,7 +161,16 @@ export default function MessageBots() {
 
   function continueStart() {
     if (!riskBot) return;
-    setRunnerId(riskBot.session.runner_id ?? "");
+    const conhecidos = runners.data ?? [];
+    const anterior = riskBot.session.runner_id ?? "";
+    // Pré-seleciona o PC da última conexão só quando ele está aberto agora;
+    // com um único PC disponível, já deixa escolhido.
+    const sugerido = conhecidos.some((runner) => runner.id === anterior)
+      ? anterior
+      : conhecidos.length === 1
+        ? conhecidos[0].id
+        : "";
+    setRunnerId(sugerido);
     setStarting(riskBot);
     setRiskBot(null);
   }
@@ -266,18 +277,32 @@ export default function MessageBots() {
             <DialogTitle>Iniciar e conectar agente</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Escolha o executor que mantém a sessão local do WhatsApp Web.
+            Escolha o PC que vai manter o WhatsApp conectado. Ele precisa estar
+            com o app LeadFlow aberto.
           </p>
           <Select value={runnerId} onValueChange={setRunnerId}>
-            <SelectTrigger><SelectValue placeholder="Selecione um executor" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Selecione um PC com o app aberto" /></SelectTrigger>
             <SelectContent>
               {availableRunners.map((runner) => (
                 <SelectItem key={runner.id} value={runner.id}>
-                  {runner.name} · {runner.environment}
+                  {runner.name}
+                  {runner.id === runnerDaSessao ? " · já conectado aqui" : ""}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {!availableRunners.length && (
+            <p className="text-sm text-warning">
+              Nenhum PC com o app aberto. Abra o LeadFlow no computador que vai
+              enviar as mensagens e tente de novo.
+            </p>
+          )}
+          {trocandoDePc && (
+            <p className="text-sm text-muted-foreground">
+              Este agente estava conectado em outro PC. Ao iniciar aqui, o
+              WhatsApp vai pedir um novo QR Code neste computador.
+            </p>
+          )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setStarting(null)}>Cancelar</Button>
             <Button disabled={!runnerId} onClick={start}>Iniciar</Button>
