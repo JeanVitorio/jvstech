@@ -13,14 +13,30 @@ import type {
   MessageBotCommand,
   MessageBotConfig,
   MessageBotFormData,
+  MessageBotRuntime,
 } from "@/types/messageBots";
+
+// Com agente conectando ou enviando, a tela precisa de notícia rápida (o QR
+// Code chega por aqui). Parado, consultar a toda hora só pesa no banco.
+const RITMO_ATIVO = 20_000;
+const RITMO_PARADO = 120_000;
+
+function temAgenteAtivo(runtimes?: MessageBotRuntime[]) {
+  return (runtimes ?? []).some((item) => {
+    if (item.control?.command === "parado") return false;
+    if (["connecting", "qr_pending"].includes(item.session.status)) return true;
+    const batida = item.runtime?.heartbeat_at;
+    return Boolean(batida && Date.now() - new Date(batida).getTime() < 120_000);
+  });
+}
 
 export function useMessageBots() {
   return useQuery({
     queryKey: ["message-bots", "runtime"],
     queryFn: listMessageBotRuntimes,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: (query) =>
+      temAgenteAtivo(query.state.data) ? RITMO_ATIVO : RITMO_PARADO,
     refetchIntervalInBackground: false,
     retry: 1,
   });
@@ -35,13 +51,13 @@ export function useMessageBotPermission() {
   });
 }
 
+// A lista de sessões só é usada no formulário do agente: não precisa de
+// consulta periódica, basta estar atualizada quando a tela abre.
 export function useWhatsAppSessions() {
   return useQuery({
     queryKey: ["message-bots", "sessions"],
     queryFn: listWhatsAppSessions,
-    staleTime: 15_000,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
+    staleTime: 60_000,
     retry: 1,
   });
 }

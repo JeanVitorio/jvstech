@@ -204,8 +204,9 @@ export default function SalesFunnel() {
     if (l.data) setLeads(l.data as Lead[]);
     if (a.data) setActivities(a.data as Activity[]);
 
-    // O salão não acompanha o filtro: busca a equipe toda, só as colunas usadas.
-    if (podeVerEquipe) {
+    // O salão mostra a equipe toda. Quando a consulta acima já trouxe todo
+    // mundo, reaproveitamos em vez de varrer a tabela de leads outra vez.
+    if (podeVerEquipe && filterOwner !== "all") {
       const equipe = await supabase
         .from("leads")
         .select("id,name,owner_id,stage_id,estimated_value,next_followup_at,created_at,updated_at");
@@ -220,14 +221,83 @@ export default function SalesFunnel() {
     load().finally(() => setLoading(false));
   }, [ownerFilter, user?.id, isLeader]);
 
+  // Antes cada mudança recarregava a tela inteira. Numa importação de leads
+  // isso virava uma consulta pesada por lead gravado, em toda tela aberta.
+  // Agora a mudança é aplicada na própria lista e só o que é raro recarrega,
+  // em uma única vez depois que a rajada passa.
   useEffect(() => {
-    const ch = supabase
+    const filterOwner = ownerFilter === "mine" ? user?.id : ownerFilter;
+    const doFiltro = (lead: Lead) =>
+      isLeader && filterOwner === "all" ? true : lead.owner_id === filterOwner;
+
+    const trocar = (lista: Lead[], lead: Lead) => {
+      const posicao = lista.findIndex((item) => item.id === lead.id);
+      if (posicao < 0) return [lead, ...lista];
+      const copia = [...lista];
+      copia[posicao] = { ...copia[posicao], ...lead };
+      return copia;
+    };
+
+    let recarga: number | undefined;
+    const recarregarEmBreve = () => {
+      window.clearTimeout(recarga);
+      recarga = window.setTimeout(() => void load(), 1500);
+    };
+
+    const canal = supabase
       .channel("sales-funnel-realtime")
-      .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "lead_stages" }, () => load())
-      .on("postgres_changes", { event: "*", schema: "public", table: "lead_activities" }, () => load())
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "leads" },
+        (payload) => {
+          const novo = payload.new as Lead | null;
+          const antigo = payload.old as { id?: string } | null;
+          if (payload.eventType === "DELETE") {
+            const id = antigo?.id;
+            if (!id) return;
+            setLeads((atual) => atual.filter((item) => item.id !== id));
+            setLeadsEquipe((atual) => atual.filter((item) => item.id !== id));
+            return;
+          }
+          if (!novo?.id) return;
+          setLeadsEquipe((atual) => trocar(atual, novo));
+          setLeads((atual) =>
+            doFiltro(novo)
+              ? trocar(atual, novo)
+              : atual.filter((item) => item.id !== novo.id),
+          );
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lead_activities" },
+        (payload) => {
+          const nova = payload.new as Activity | null;
+          const antiga = payload.old as { id?: string } | null;
+          if (payload.eventType === "DELETE") {
+            const id = antiga?.id;
+            if (id) setActivities((atual) => atual.filter((item) => item.id !== id));
+            return;
+          }
+          if (!nova?.id) return;
+          setActivities((atual) => [
+            nova,
+            ...atual.filter((item) => item.id !== nova.id),
+          ]);
+        },
+      )
+      // Etapas mudam raramente e mexem em todas as colunas: vale recarregar.
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "lead_stages" },
+        recarregarEmBreve,
+      )
       .subscribe();
-    return () => { supabase.removeChannel(ch); };
+
+    return () => {
+      window.clearTimeout(recarga);
+      supabase.removeChannel(canal);
+    };
   }, [ownerFilter, user?.id, isLeader]);
 
   const [openNew, setOpenNew] = useState(false);
@@ -299,10 +369,17 @@ export default function SalesFunnel() {
       estimated_value: Number(form.estimated_value || 0),
       time_spent_seconds: Number(form.time_spent_seconds || 0),
     };
-    const { error } = await supabase.from("leads").insert(payload);
+    // Traz a linha gravada e usa ela na tela, em vez de recarregar tudo.
+    const { data, error } = await supabase.from("leads").insert(payload).select().single();
     if (error) return toast.error(error.message);
+    if (data) {
+      const criado = data as Lead;
+      setLeads((atual) => [criado, ...atual.filter((item) => item.id !== criado.id)]);
+      setLeadsEquipe((atual) => [criado, ...atual.filter((item) => item.id !== criado.id)]);
+    }
     toast.success("Lead criado");
-    setOpenNew(false); setForm({}); load();
+    setOpenNew(false);
+    setForm({});
   }
 
   async function onDragEnd(e: DragEndEvent) {
@@ -361,12 +438,21 @@ export default function SalesFunnel() {
       setLeadDraft(updatedLead);
     }
 
+    // A lista já tem a linha: trocar aqui evita recarregar o funil inteiro.
+    const aplicar = (atual: Lead[]) =>
+      atual.map((item) => (item.id === updatedLead.id ? updatedLead : item));
+    setLeads((atual) =>
+      !isLeader && nextOwnerId !== user?.id
+        ? atual.filter((item) => item.id !== updatedLead.id)
+        : aplicar(atual),
+    );
+    setLeadsEquipe(aplicar);
+
     toast.success(
       ownerChanged && nextOwner
         ? `Lead transferido para ${nextOwner.name}`
         : "Lead salvo",
     );
-    load();
   }
 
   async function gerarSiteModelo() {
@@ -388,8 +474,10 @@ export default function SalesFunnel() {
     } as Lead;
     setOpenLead(atualizado);
     setLeadDraft(atualizado);
+    setLeads((atual) =>
+      atual.map((item) => (item.id === atualizado.id ? atualizado : item)),
+    );
     toast.success(data?.model_site_status === "revisar" ? "Faltam dados: lead marcado para revisar" : "Site modelo gerado");
-    load();
   }
 
   async function saveStage() {
@@ -421,16 +509,22 @@ export default function SalesFunnel() {
   }
   async function addActivity() {
     if (!openLead || !newActivity.body.trim()) return;
-    await supabase.from("lead_activities").insert({ lead_id: openLead.id, user_id: user?.id, kind: newActivity.kind, body: newActivity.body });
+    const { data } = await supabase
+      .from("lead_activities")
+      .insert({ lead_id: openLead.id, user_id: user?.id, kind: newActivity.kind, body: newActivity.body })
+      .select()
+      .single();
+    if (data) setActivities((atual) => [data as Activity, ...atual]);
     setNewActivity({ kind: "note", body: "" });
-    load();
   }
   async function deleteLead() {
     if (!openLead) return;
     if (!confirm("Excluir lead?")) return;
-    await supabase.from("leads").delete().eq("id", openLead.id);
+    const id = openLead.id;
+    await supabase.from("leads").delete().eq("id", id);
     setOpenLead(null);
-    load();
+    setLeads((atual) => atual.filter((item) => item.id !== id));
+    setLeadsEquipe((atual) => atual.filter((item) => item.id !== id));
   }
 
   const leadActivities = useMemo(() => openLead ? activities.filter(a => a.lead_id === openLead.id) : [], [openLead, activities]);
