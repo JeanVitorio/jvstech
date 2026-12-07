@@ -32,6 +32,20 @@ const BRL = (v: number) => `R$ ${(v ?? 0).toLocaleString("pt-BR")}`;
 interface Stage { id: string; name: string; color: string; position: number; is_won: boolean; is_lost: boolean; }
 interface Lead { id: string; name: string; company: string | null; city?: string | null; email: string | null; instagram?: string | null; phone: string | null; whatsapp: string | null; whatsapp_do_not_contact?: boolean; first_contact_message?: string | null; google_maps_url?: string | null; website?: string | null; source: string | null; niche?: string | null; estimated_value: number | null; stage_id: string | null; owner_id: string | null; notes: string | null; next_followup_at: string | null; created_at?: string; updated_at?: string; time_spent_seconds?: number | null; model_site_url?: string | null; model_site_status?: string | null; model_site_message?: string | null; }
 interface Activity { id: string; lead_id: string; kind: string; body: string | null; occurred_at: string; user_id: string | null; }
+// Números da sala somados pelo banco, um registro por responsável.
+interface ResumoVendedor {
+  owner_id: string;
+  em_negociacao: number;
+  valor_em_negociacao: number;
+  ganhos_no_mes: number;
+  valor_ganho_no_mes: number;
+  atrasados: number;
+  para_hoje: number;
+  ganhou_agora: boolean;
+}
+
+// O quadro abre com os 10 leads mais recentes de cada coluna.
+const POR_PAGINA = 10;
 
 function telLink(n?: string | null) { if (!n) return null; const digits = n.replace(/\D/g, ""); return digits ? `tel:${digits}` : null; }
 function instagramLink(n?: string | null) {
@@ -131,9 +145,25 @@ function Temperatura({ lead }: { lead: Lead }) {
   );
 }
 
-function StageColumn({ stage, leads, onCardClick }: { stage: Stage; leads: Lead[]; onCardClick: (l: Lead) => void }) {
+function StageColumn({
+  stage,
+  leads,
+  total,
+  carregando,
+  onCardClick,
+  onCarregarMais,
+}: {
+  stage: Stage;
+  leads: Lead[];
+  // Quantos existem no banco nesta etapa, para saber se ainda há o que trazer.
+  total?: number;
+  carregando: boolean;
+  onCardClick: (l: Lead) => void;
+  onCarregarMais: () => void;
+}) {
   const { setNodeRef, isOver } = useDroppable({ id: `stage:${stage.id}` });
-  const total = leads.reduce((s, l) => s + Number(l.estimated_value || 0), 0);
+  const valor = leads.reduce((s, l) => s + Number(l.estimated_value || 0), 0);
+  const faltam = Math.max(0, (total ?? leads.length) - leads.length);
   return (
     // A coluna cresce com os leads até caber cerca de 10 cards; o resto rola dentro dela.
     <div ref={setNodeRef} className={`min-w-[280px] w-[280px] max-h-[1400px] bg-black/40 border border-white/10 rounded-xl p-3 flex flex-col ${isOver ? "ring-2 ring-primary" : ""}`}>
@@ -141,13 +171,26 @@ function StageColumn({ stage, leads, onCardClick }: { stage: Stage; leads: Lead[
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full" style={{ background: stage.color }} />
           <h3 className="font-semibold text-sm">{stage.name}</h3>
-          <Badge variant="outline" className="text-[10px]">{leads.length}</Badge>
+          <Badge variant="outline" className="text-[10px]">
+            {total != null && total > leads.length ? `${leads.length}/${total}` : leads.length}
+          </Badge>
         </div>
-        <span className="text-[10px] text-muted-foreground tabular-nums">{BRL(total)}</span>
+        <span className="text-[10px] text-muted-foreground tabular-nums">{BRL(valor)}</span>
       </div>
       <div className="space-y-2 flex-1 overflow-y-auto">
         {leads.map(l => <LeadCard key={l.id} lead={l} onClick={() => onCardClick(l)} />)}
         {leads.length === 0 && <p className="text-xs text-muted-foreground text-center py-6">Sem leads</p>}
+        {faltam > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            disabled={carregando}
+            onClick={onCarregarMais}
+          >
+            {carregando ? "Carregando..." : `Carregar mais ${Math.min(10, faltam)}`}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -175,16 +218,33 @@ export default function SalesFunnel() {
   const isLeader = user?.role === "leader";
   // Proprietário e administrador enxergam a equipe toda no salão, sempre.
   const podeVerEquipe = Boolean(user?.is_leader);
-  const [leadsEquipe, setLeadsEquipe] = useState<Lead[]>([]);
+  const [resumoEquipe, setResumoEquipe] = useState<ResumoVendedor[]>([]);
+  const [totaisPorEtapa, setTotaisPorEtapa] = useState<Record<string, number>>({});
+  const [carregandoEtapa, setCarregandoEtapa] = useState<string | null>(null);
+
+  const filterOwner = ownerFilter === "mine" ? user?.id : ownerFilter;
+  const escopoDeUmDono = !isLeader || filterOwner !== "all";
+
+  // Uma página de leads de uma etapa, sempre os mais recentes primeiro.
+  async function buscarPaginaDaEtapa(stageId: string, inicio: number) {
+    let consulta = supabase
+      .from("leads")
+      .select("*")
+      .eq("stage_id", stageId)
+      .order("created_at", { ascending: false })
+      .range(inicio, inicio + POR_PAGINA - 1);
+    if (escopoDeUmDono) consulta = consulta.eq("owner_id", filterOwner);
+    const { data } = await consulta;
+    return (data ?? []) as Lead[];
+  }
 
   async function load() {
-    let leadQuery = supabase.from("leads").select("*").order("created_at", { ascending: false });
-    const filterOwner = ownerFilter === "mine" ? user?.id : ownerFilter;
-    if (!isLeader || filterOwner !== "all") leadQuery = leadQuery.eq("owner_id", filterOwner);
+    const cliente = supabase as unknown as {
+      rpc: (nome: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
+    };
 
-    const [s, l, a] = await Promise.all([
+    const [s, a, contagens] = await Promise.all([
       supabase.from("lead_stages").select("*").order("position"),
-      leadQuery,
       // O histórico completo não cabe na abertura: as recentes bastam e o
       // restante é buscado ao abrir o lead.
       supabase
@@ -192,27 +252,66 @@ export default function SalesFunnel() {
         .select("*")
         .order("occurred_at", { ascending: false })
         .limit(300),
+      cliente.rpc("prospecta_contagem_por_etapa", {
+        p_owner_id: escopoDeUmDono ? filterOwner : null,
+      }),
     ]);
+
+    let etapas: Stage[] = [];
     if (s.data) {
       const unique = new Map<string, Stage>();
       (s.data as Stage[]).forEach((stage) => {
         const key = stage.name.trim().toLowerCase();
         if (!unique.has(key)) unique.set(key, stage);
       });
-      setStages([...unique.values()].sort((a, b) => a.position - b.position));
+      etapas = [...unique.values()].sort((a, b) => a.position - b.position);
+      setStages(etapas);
     }
-    if (l.data) setLeads(l.data as Lead[]);
     if (a.data) setActivities(a.data as Activity[]);
 
-    // O salão mostra a equipe toda. Quando a consulta acima já trouxe todo
-    // mundo, reaproveitamos em vez de varrer a tabela de leads outra vez.
-    if (podeVerEquipe && filterOwner !== "all") {
-      const equipe = await supabase
-        .from("leads")
-        .select("id,name,owner_id,stage_id,estimated_value,next_followup_at,created_at,updated_at");
-      if (equipe.data) setLeadsEquipe(equipe.data as Lead[]);
-    } else if (l.data) {
-      setLeadsEquipe(l.data as Lead[]);
+    const totais: Record<string, number> = {};
+    for (const linha of (contagens.data ?? []) as { stage_id: string; total: number }[]) {
+      totais[linha.stage_id] = Number(linha.total) || 0;
+    }
+    setTotaisPorEtapa(totais);
+
+    // Só os 10 mais recentes de cada coluna; o resto vem no "carregar mais".
+    const paginas = await Promise.all(
+      etapas.map((etapa) => buscarPaginaDaEtapa(etapa.id, 0)),
+    );
+    setLeads(paginas.flat());
+
+    // A sala usa números somados pelo banco, sem baixar a base inteira.
+    const resumo = await cliente.rpc("prospecta_resumo_funil");
+    if (!resumo.error && Array.isArray(resumo.data)) {
+      setResumoEquipe(resumo.data as ResumoVendedor[]);
+    }
+  }
+
+  // Os números da sala vêm somados do banco; recalcula após as mudanças.
+  async function atualizarResumo() {
+    const cliente = supabase as unknown as {
+      rpc: (nome: string) => Promise<{ data: unknown; error: unknown }>;
+    };
+    const resumo = await cliente.rpc("prospecta_resumo_funil");
+    if (!resumo.error && Array.isArray(resumo.data)) {
+      setResumoEquipe(resumo.data as ResumoVendedor[]);
+    }
+  }
+
+  async function carregarMais(stageId: string) {
+    setCarregandoEtapa(stageId);
+    try {
+      const atuais = leads.filter((lead) => lead.stage_id === stageId).length;
+      const pagina = await buscarPaginaDaEtapa(stageId, atuais);
+      if (pagina.length) {
+        setLeads((atual) => {
+          const conhecidos = new Set(atual.map((item) => item.id));
+          return [...atual, ...pagina.filter((item) => !conhecidos.has(item.id))];
+        });
+      }
+    } finally {
+      setCarregandoEtapa(null);
     }
   }
   // O loading aparece na abertura e ao trocar o filtro; as atualizações em tempo real recarregam em silêncio.
@@ -244,6 +343,12 @@ export default function SalesFunnel() {
       recarga = window.setTimeout(() => void load(), 1500);
     };
 
+    let somar: number | undefined;
+    const somarEmBreve = () => {
+      window.clearTimeout(somar);
+      somar = window.setTimeout(() => void atualizarResumo(), 2500);
+    };
+
     const canal = supabase
       .channel("sales-funnel-realtime")
       .on(
@@ -252,15 +357,14 @@ export default function SalesFunnel() {
         (payload) => {
           const novo = payload.new as Lead | null;
           const antigo = payload.old as { id?: string } | null;
+          somarEmBreve();
           if (payload.eventType === "DELETE") {
             const id = antigo?.id;
             if (!id) return;
             setLeads((atual) => atual.filter((item) => item.id !== id));
-            setLeadsEquipe((atual) => atual.filter((item) => item.id !== id));
             return;
           }
           if (!novo?.id) return;
-          setLeadsEquipe((atual) => trocar(atual, novo));
           setLeads((atual) =>
             doFiltro(novo)
               ? trocar(atual, novo)
@@ -296,6 +400,7 @@ export default function SalesFunnel() {
 
     return () => {
       window.clearTimeout(recarga);
+      window.clearTimeout(somar);
       supabase.removeChannel(canal);
     };
   }, [ownerFilter, user?.id, isLeader]);
@@ -375,7 +480,11 @@ export default function SalesFunnel() {
     if (data) {
       const criado = data as Lead;
       setLeads((atual) => [criado, ...atual.filter((item) => item.id !== criado.id)]);
-      setLeadsEquipe((atual) => [criado, ...atual.filter((item) => item.id !== criado.id)]);
+      setTotaisPorEtapa((atual) =>
+        criado.stage_id
+          ? { ...atual, [criado.stage_id]: (atual[criado.stage_id] ?? 0) + 1 }
+          : atual,
+      );
     }
     toast.success("Lead criado");
     setOpenNew(false);
@@ -446,7 +555,6 @@ export default function SalesFunnel() {
         ? atual.filter((item) => item.id !== updatedLead.id)
         : aplicar(atual),
     );
-    setLeadsEquipe(aplicar);
 
     toast.success(
       ownerChanged && nextOwner
@@ -524,7 +632,6 @@ export default function SalesFunnel() {
     await supabase.from("leads").delete().eq("id", id);
     setOpenLead(null);
     setLeads((atual) => atual.filter((item) => item.id !== id));
-    setLeadsEquipe((atual) => atual.filter((item) => item.id !== id));
   }
 
   const leadActivities = useMemo(() => openLead ? activities.filter(a => a.lead_id === openLead.id) : [], [openLead, activities]);
@@ -647,7 +754,7 @@ export default function SalesFunnel() {
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
         <SalesFloor
           usuarios={users}
-          leads={leadsEquipe}
+          resumo={resumoEquipe}
           etapas={stages}
           mostrarTodos={podeVerEquipe}
           responsavelSelecionado={ownerFilter === "mine" ? user?.id ?? "" : ownerFilter}
@@ -695,7 +802,10 @@ export default function SalesFunnel() {
               <StageColumn
                 stage={s}
                 leads={filteredLeads.filter((lead) => lead.stage_id === s.id)}
+                total={totaisPorEtapa[s.id]}
+                carregando={carregandoEtapa === s.id}
                 onCardClick={openLeadDialog}
+                onCarregarMais={() => void carregarMais(s.id)}
               />
               {isLeader && (
                 <div className="absolute top-2 right-2 hidden group-hover:flex gap-1">

@@ -3,8 +3,10 @@ import { AlertTriangle, Filter, Trophy, Users } from "lucide-react";
 import { PixelWorker } from "@/components/bots/office/PixelWorker";
 import {
   montarVendedores,
+  montarVendedoresDoResumo,
   type EtapaResumo,
   type LeadResumo,
+  type ResumoResponsavel,
   type VendedorResumo,
 } from "./funnelData";
 import "@/components/bots/office/office.css";
@@ -12,7 +14,10 @@ import "@/components/bots/office/office.css";
 interface SalesFloorProps {
   usuarios: { id: string; name: string; email: string; avatar_url?: string | null }[];
   // Leads da equipe inteira: o salão não muda com o filtro do quadro.
-  leads: LeadResumo[];
+  // Usado só quando o resumo do banco não está disponível.
+  leads?: LeadResumo[];
+  // Números já somados pelo banco, para não baixar a base inteira.
+  resumo?: ResumoResponsavel[];
   etapas: EtapaResumo[];
   mostrarTodos: boolean;
   responsavelSelecionado: string;
@@ -51,6 +56,7 @@ function corPor(id: string, paleta: string[]) {
 export function SalesFloor({
   usuarios,
   leads,
+  resumo,
   etapas,
   mostrarTodos,
   responsavelSelecionado,
@@ -60,7 +66,9 @@ export function SalesFloor({
   filtros,
   children,
 }: SalesFloorProps) {
-  const vendedores = montarVendedores(usuarios, leads, etapas, mostrarTodos);
+  const vendedores = resumo
+    ? montarVendedoresDoResumo(usuarios, resumo, mostrarTodos)
+    : montarVendedores(usuarios, leads ?? [], etapas, mostrarTodos);
   // Sem equipe montada a sala não aparece, mas o funil continua em pé.
   if (!vendedores.length) {
     return (

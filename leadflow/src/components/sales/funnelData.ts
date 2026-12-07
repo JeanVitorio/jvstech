@@ -75,6 +75,45 @@ function mesmoMes(data: string | undefined, referencia: Date): boolean {
   );
 }
 
+// Resumo já somado pelo banco, uma linha por responsável.
+export interface ResumoResponsavel {
+  owner_id: string;
+  em_negociacao: number;
+  valor_em_negociacao: number;
+  ganhos_no_mes: number;
+  valor_ganho_no_mes: number;
+  atrasados: number;
+  para_hoje: number;
+  ganhou_agora: boolean;
+}
+
+// Mesma lista de vendedores, sem baixar os leads da equipe inteira.
+export function montarVendedoresDoResumo(
+  usuarios: { id: string; name: string; email: string; avatar_url?: string | null }[],
+  resumo: ResumoResponsavel[],
+  mostrarTodos = false,
+): VendedorResumo[] {
+  const porResponsavel = new Map(resumo.map((item) => [item.owner_id, item]));
+  return usuarios
+    .filter((usuario) => mostrarTodos || porResponsavel.has(usuario.id))
+    .map((usuario) => {
+      const dados = porResponsavel.get(usuario.id);
+      return {
+        id: usuario.id,
+        nome: usuario.name,
+        email: usuario.email,
+        avatar: usuario.avatar_url,
+        emNegociacao: Number(dados?.em_negociacao ?? 0),
+        valorEmNegociacao: Number(dados?.valor_em_negociacao ?? 0),
+        ganhosNoMes: Number(dados?.ganhos_no_mes ?? 0),
+        valorGanhoNoMes: Number(dados?.valor_ganho_no_mes ?? 0),
+        atrasados: Number(dados?.atrasados ?? 0),
+        paraHoje: Number(dados?.para_hoje ?? 0),
+        ganhouAgora: Boolean(dados?.ganhou_agora),
+      };
+    });
+}
+
 export function montarVendedores(
   usuarios: { id: string; name: string; email: string; avatar_url?: string | null }[],
   leads: LeadResumo[],
