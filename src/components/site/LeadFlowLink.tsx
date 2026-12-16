@@ -1,10 +1,8 @@
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
-import vortex from "@/assets/loading-vortex.mp4";
-import poster from "@/assets/loading-vortex-poster.webp";
 
 // O site (TanStack) e o app (/LeadFlow) são duas aplicações. Sem recarregar
 // a página, o roteador do site intercepta o clique, some o conteúdo e fica
-// a tela preta. Este link mostra o vídeo na hora e vai para o app de verdade.
+// a tela preta. Este link mostra o indicador na hora e vai para o app de verdade.
 
 function mostrarLoader() {
   if (document.getElementById("jvs-nav-loader")) return;
@@ -14,14 +12,8 @@ function mostrarLoader() {
   el.setAttribute("role", "status");
   el.setAttribute("aria-live", "polite");
   el.innerHTML = `
-    <div class="jvs-loader__stage">
-      <div class="jvs-loader__glow"></div>
-      <div class="jvs-loader__ring"></div>
-      <div class="jvs-loader__logo">
-        <video src="${vortex}" poster="${poster}" autoplay muted loop playsinline preload="auto" width="200" height="200"></video>
-        <span class="jvs-loader__shine"></span>
-      </div>
-    </div>
+    <div class="jvs-loader__mark" aria-hidden="true"><span class="jvs-loader__spin"></span></div>
+    <p class="jvs-loader__brand">LeadFlow</p>
     <div class="jvs-loader__bar"><span></span></div>
     <span class="jvs-loader__label">Carregando</span>
   `;

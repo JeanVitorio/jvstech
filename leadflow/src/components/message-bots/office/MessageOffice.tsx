@@ -1,12 +1,9 @@
 import { useMemo } from "react";
 import { MessageCircle, Plus, RefreshCw } from "lucide-react";
 import { MessageDesk, type MessageVisualStatus } from "./MessageDesk";
-import { BossDesk } from "@/components/bots/office/BossDesk";
-import { Bebedouro, PlacaDaParede, Planta } from "@/components/bots/office/OfficeProps";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/store/AppStore";
 import type { MessageBotRuntime } from "@/types/messageBots";
-import "@/components/bots/office/office.css";
 
 interface Props {
   runtimes: MessageBotRuntime[];
@@ -145,63 +142,55 @@ export function MessageOffice({
   }, [mesas]);
 
   return (
-    <section className="jvs-office flex h-full flex-col border border-white/10">
-      <div className="jvs-office__wall" />
-      <div className="jvs-office__floor" />
-      <div className="jvs-office__spot" style={{ left: "32%", top: "16%" }} />
-      <div className="jvs-office__spot" style={{ left: "58%", top: "48%" }} />
-
-      <header className="relative z-40 flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+    <section className="flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl sm:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-display text-lg font-bold tracking-tight text-white">
-            Sala das mensagens
-          </p>
+          <p className="text-lg font-semibold tracking-tight text-white">Mensagens</p>
           <p className="text-xs text-white/50">
-            Cada mesa é um agente de WhatsApp. Clique para ler o QR Code e acompanhar os envios.
+            Acompanhe cada agente de WhatsApp, a sessão e os envios.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Legenda cor="#22c55e" texto={`${resumo.enviando} enviando`} />
-          <Legenda cor="#38bdf8" texto={`${resumo.esperandoQr} no QR Code`} />
+          <Legenda cor="#34c759" texto={`${resumo.enviando} enviando`} />
+          <Legenda cor="#0a84ff" texto={`${resumo.esperandoQr} no QR Code`} />
           <Legenda
-            cor="#6b7280"
+            cor="#8e8e93"
             texto={`${resumo.parados} ${resumo.parados === 1 ? "parado" : "parados"}`}
           />
           <Button
             size="sm"
             variant="outline"
-            className="h-8 gap-1.5 border-white/15 bg-black/40 text-[11px] text-white/80 hover:bg-black/60"
+            className="h-8 gap-1.5 border-white/15 bg-white/[0.04] text-[11px] text-white/80 hover:bg-white/[0.08]"
             onClick={onAtualizar}
             disabled={atualizando}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${atualizando ? "animate-spin" : ""}`} />
             Atualizar
           </Button>
-          <Button size="sm" className="h-8 gap-1.5 shadow-glow" onClick={onNovoAgente}>
+          <Button size="sm" className="h-8 gap-1.5" onClick={onNovoAgente}>
             <Plus className="h-3.5 w-3.5" /> Novo agente
           </Button>
         </div>
       </header>
 
-      <div className="relative mt-2 w-full flex-1" style={{ minHeight: alturaSala }}>
-        <PlacaDaParede />
-        <Planta x={5} y={70} />
-        <Planta x={95} y={74} />
-        <Bebedouro x={10} y={40} />
+      {responsaveis.length > 0 && (
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {responsaveis.map((responsavel) => (
+            <div
+              key={responsavel.chave}
+              className="min-w-[180px] rounded-2xl border border-white/10 bg-black/20 px-3 py-2"
+            >
+              <p className="truncate text-xs text-white/45">Responsável</p>
+              <p className="truncate text-sm font-medium text-white">{responsavel.nome}</p>
+              <p className="mt-1 text-xs tabular-nums text-white/55">
+                {responsavel.enviadas.toLocaleString("pt-BR")} enviadas
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
-        {responsaveis.map((responsavel) => (
-          <BossDesk
-            key={responsavel.chave}
-            nome={responsavel.nome}
-            totalLeads={responsavel.enviadas}
-            x={responsavel.posicao.x}
-            y={responsavel.posicao.y}
-            recebendo={false}
-            camisa={responsavel.camisa}
-            cabelo={responsavel.cabelo}
-          />
-        ))}
-
+      <div className="mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {mesas.map((mesa) => (
           <MessageDesk
             key={mesa.item.config.id}
@@ -222,16 +211,16 @@ export function MessageOffice({
             onSelect={() => onSelect(mesa.item)}
           />
         ))}
-
-        {!mesas.length && (
-          <div className="absolute inset-x-0 bottom-24 text-center">
-            <MessageCircle className="mx-auto h-8 w-8 text-white/25" />
-            <p className="mt-2 text-sm text-white/50">
-              A sala está vazia. Crie um agente para ocupar a primeira mesa.
-            </p>
-          </div>
-        )}
       </div>
+
+      {!mesas.length && (
+        <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
+          <MessageCircle className="h-6 w-6 text-white/30" />
+          <p className="mt-2 text-sm text-white/55">
+            Nenhum agente de mensagem. Crie o primeiro para começar os envios.
+          </p>
+        </div>
+      )}
     </section>
   );
 }

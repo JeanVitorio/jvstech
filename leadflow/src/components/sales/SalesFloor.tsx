@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Filter, Trophy, Users } from "lucide-react";
-import { PixelWorker } from "@/components/bots/office/PixelWorker";
 import {
   montarVendedores,
   montarVendedoresDoResumo,
@@ -9,7 +8,6 @@ import {
   type ResumoResponsavel,
   type VendedorResumo,
 } from "./funnelData";
-import "@/components/bots/office/office.css";
 
 interface SalesFloorProps {
   usuarios: { id: string; name: string; email: string; avatar_url?: string | null }[];
@@ -86,21 +84,15 @@ export function SalesFloor({
   const totalAtrasados = vendedores.reduce((s, v) => s + v.atrasados, 0);
 
   return (
-    <section className="jvs-office flex min-h-[calc(100vh-7.5rem)] flex-col border border-white/10">
-      <div className="jvs-office__wall" />
-      <div className="jvs-office__floor" />
-      <div className="jvs-office__spot" style={{ left: "26%", top: "12%" }} />
-      <div className="jvs-office__spot" style={{ left: "64%", top: "30%" }} />
+    <section className="flex min-h-[calc(100vh-7.5rem)] flex-col rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl">
 
       <header className="relative z-30 flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
         <div className="min-w-0">
-          <p className="font-display text-lg font-bold tracking-tight text-white">
-            Salão de vendas
-          </p>
+          <p className="text-lg font-semibold tracking-tight text-white">Equipe comercial</p>
           <p className="text-xs text-white/50">
             {mostrarTodos
-              ? "Toda a equipe. Clique em uma mesa para filtrar o funil abaixo."
-              : "Sua mesa e seus números do mês."}
+              ? "Toda a equipe. Selecione uma pessoa para filtrar o funil."
+              : "Seus números do mês."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -120,8 +112,7 @@ export function SalesFloor({
 
       {filtros && <div className="relative z-30 px-5 pt-3">{filtros}</div>}
 
-      {/* mesas de um lado, placar do outro: o placar nunca cobre uma mesa */}
-      <div className="relative mt-1 flex shrink-0 flex-col gap-4 px-5 pb-4 pt-6 md:flex-row md:items-start">
+      <div className="relative mt-1 flex shrink-0 flex-col gap-4 px-5 pb-4 pt-4 md:flex-row md:items-start">
         <div className="flex min-w-0 flex-1 items-end gap-5 overflow-x-auto pb-1">
           {vendedores.map((vendedor) => (
             <Mesa
@@ -138,7 +129,7 @@ export function SalesFloor({
 
         {/* quadro do mês pendurado na parede */}
         {vendedores.length > 1 && (
-          <aside className="w-full shrink-0 rounded-xl border border-primary/25 bg-black/65 p-3 backdrop-blur md:w-[214px]">
+        <aside className="w-full shrink-0 rounded-2xl border border-white/10 bg-black/25 p-3 md:w-[214px]">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
               <Trophy className="h-3.5 w-3.5" /> Placar do mês
             </p>
@@ -226,111 +217,55 @@ function Mesa({
   }, [comemorando, chaveComemoracao]);
 
   const semLeads = vendedor.emNegociacao === 0 && vendedor.ganhosNoMes === 0;
-  const pose = festa
-    ? "done"
-    : vendedor.atrasados > 0
-      ? "alert"
-      : vendedor.emNegociacao > 0
-        ? "working"
-        : "idle";
-  const camisa = corPor(vendedor.id, CAMISAS);
 
   return (
     <button
       type="button"
       onClick={onSelecionar}
       title={`${vendedor.nome} — clique para filtrar o funil`}
-      className={`group relative w-[196px] shrink-0 text-left ${semLeads ? "opacity-70" : ""}`}
+      className={`group relative w-[220px] shrink-0 rounded-2xl border px-3 py-3 text-left transition ${
+        selecionado
+          ? "border-primary/50 bg-primary/10"
+          : "border-white/10 bg-white/[0.04] hover:border-white/20"
+      } ${semLeads ? "opacity-70" : ""}`}
     >
       {festa && (
-        <span
-          className="jvs-office__pop whitespace-nowrap text-sm"
-          style={{ left: "78%", top: "-6%" }}
-        >
+        <span className="absolute -top-2 right-3 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-black">
           +{reais(valorComemorado)}
         </span>
       )}
 
-      <div className="flex flex-col items-center">
-        {/* balão do que está pegando agora */}
-        {vendedor.paraHoje > 0 && !festa && (
-          <div className="mb-1 rounded-md border border-primary/30 bg-black/70 px-2 py-0.5 text-[10px] text-primary/90">
-            {vendedor.paraHoje} follow-up(s) hoje
-          </div>
-        )}
-
-        <div className="relative -mb-4 flex h-[66px] items-end">
-          <PixelWorker pose={pose} shirt={camisa} hair={corPor(vendedor.email, CABELOS)} size={42} />
-        </div>
-
-        {/* mesa desenhada */}
-        <svg width="150" height="54" viewBox="0 0 150 54" shapeRendering="crispEdges" aria-hidden="true">
-          <rect x="44" y="4" width="46" height="26" rx="2" fill="#1b1d24" />
-          <rect x="47" y="7" width="40" height="20" fill={semLeads ? "#0d0d10" : "#09131c"} />
-          {!semLeads && (
-            <g className="jvs-desk__screen-glow">
-              <rect x="50" y="10" width="20" height="2" fill={camisa} />
-              <rect x="50" y="14" width="30" height="2" fill="rgba(255,176,0,0.7)" />
-              <rect x="50" y="18" width="14" height="2" fill="rgba(255,255,255,0.35)" />
-            </g>
-          )}
-          <rect x="63" y="30" width="8" height="4" fill="#15171d" />
-          <rect x="8" y="34" width="134" height="7" rx="2" fill="#2a2d3a" />
-          <rect x="8" y="34" width="134" height="2" fill="#3a3e4f" />
-          <rect x="18" y="41" width="5" height="12" fill="#23262f" />
-          <rect x="127" y="41" width="5" height="12" fill="#23262f" />
-          {/* pilha de propostas */}
-          {vendedor.emNegociacao > 0 && (
-            <>
-              <rect x="20" y="28" width="16" height="6" fill="#f4f1ea" />
-              <rect x="20" y="26" width="16" height="2" fill="#ffffff" />
-            </>
-          )}
-          {vendedor.ganhosNoMes > 0 && (
-            <rect x="110" y="27" width="10" height="7" rx="1" fill="#22c55e" opacity="0.85" />
-          )}
-          <ellipse cx="75" cy="52" rx="58" ry="4" fill="rgba(0,0,0,0.45)" />
-        </svg>
-
-        {/* ficha do vendedor */}
-        <div
-          className={`-mt-1 w-full rounded-xl border px-2.5 py-2 transition ${
-            selecionado
-              ? "border-primary/70 bg-primary/15"
-              : "border-white/10 bg-black/55 group-hover:border-primary/45"
-          }`}
-        >
-          <div className="flex items-center gap-1.5">
-            <p className="flex-1 truncate text-[11.5px] font-semibold text-white">
-              {vendedor.nome}
-            </p>
-            {selecionado && <Filter className="h-3 w-3 shrink-0 text-primary" />}
-          </div>
-
-          <div className="mt-1.5 space-y-1 text-[10.5px]">
-            <Linha
-              rotulo="Negociando"
-              valor={`${vendedor.emNegociacao} · ${reais(vendedor.valorEmNegociacao)}`}
-            />
-            <Linha
-              rotulo="Ganhos no mês"
-              valor={`${vendedor.ganhosNoMes} · ${reais(vendedor.valorGanhoNoMes)}`}
-              destaque={vendedor.valorGanhoNoMes > 0}
-            />
-          </div>
-
-          {vendedor.atrasados > 0 ? (
-            <p className="mt-1.5 flex items-center gap-1 rounded-md bg-destructive/15 px-1.5 py-1 text-[10px] text-destructive">
-              <AlertTriangle className="h-3 w-3 shrink-0" />
-              {vendedor.atrasados} atrasado(s)
-            </p>
-          ) : semLeads ? (
-            <p className="mt-1.5 text-[10px] text-white/35">Sem leads no momento.</p>
-          ) : (
-            <p className="mt-1.5 text-[10px] text-success/80">Follow-ups em dia.</p>
-          )}
-        </div>
+      <div className="flex items-center gap-1.5">
+        <p className="flex-1 truncate text-sm font-semibold text-white">{vendedor.nome}</p>
+        {selecionado && <Filter className="h-3.5 w-3.5 shrink-0 text-primary" />}
       </div>
+
+      {vendedor.paraHoje > 0 && !festa && (
+        <p className="mt-2 text-[11px] text-white/50">{vendedor.paraHoje} follow-up(s) hoje</p>
+      )}
+
+      <div className="mt-3 space-y-1.5 text-xs">
+        <Linha
+          rotulo="Negociando"
+          valor={`${vendedor.emNegociacao} · ${reais(vendedor.valorEmNegociacao)}`}
+        />
+        <Linha
+          rotulo="Ganhos no mês"
+          valor={`${vendedor.ganhosNoMes} · ${reais(vendedor.valorGanhoNoMes)}`}
+          destaque={vendedor.valorGanhoNoMes > 0}
+        />
+      </div>
+
+      {vendedor.atrasados > 0 ? (
+        <p className="mt-3 flex items-center gap-1 text-[11px] text-destructive">
+          <AlertTriangle className="h-3 w-3 shrink-0" />
+          {vendedor.atrasados} atrasado(s)
+        </p>
+      ) : semLeads ? (
+        <p className="mt-3 text-[11px] text-white/35">Sem leads no momento.</p>
+      ) : (
+        <p className="mt-3 text-[11px] text-white/45">Follow-ups em dia.</p>
+      )}
     </button>
   );
 }

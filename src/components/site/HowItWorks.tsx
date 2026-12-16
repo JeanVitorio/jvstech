@@ -59,7 +59,7 @@ export function HowItWorks() {
                     <h3 className="font-display text-base font-semibold sm:text-lg">
                       {step.title}
                     </h3>
-                    <span className="border-2 border-white/10 px-2 py-0.5 text-[0.56rem] uppercase tracking-[0.14em] text-foreground/45">
+                    <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-foreground/50">
                       {step.detail}
                     </span>
                   </div>
@@ -75,13 +75,11 @@ export function HowItWorks() {
         {/* o que o agente entrega em cada lead */}
         <div className="pixel-panel mt-4 flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-start gap-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center border-2 border-primary/50 bg-primary/10">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]">
               <Zap className="h-5 w-5 text-primary" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-[0.62rem] uppercase tracking-[0.16em] text-primary">
-                Você configura uma vez
-              </p>
+              <p className="text-sm font-medium text-primary">Você configura uma vez</p>
               <p className="mt-1 flex items-center gap-2 font-display text-lg font-semibold">
                 <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
                 Nicho e cidades
@@ -96,7 +94,7 @@ export function HowItWorks() {
             {entregue.map((item) => (
               <span
                 key={item}
-                className="flex items-center justify-center gap-1.5 border-2 border-white/10 bg-white/[0.03] px-2 py-2 text-[0.62rem] text-foreground/65"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2 text-xs text-foreground/70"
               >
                 <Check className="h-3 w-3 text-primary" aria-hidden="true" />
                 {item}

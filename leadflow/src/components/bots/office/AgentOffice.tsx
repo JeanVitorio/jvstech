@@ -1,14 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Play, Plus, Users } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { AgentDesk } from "./AgentDesk";
-import { BossDesk } from "./BossDesk";
-import { Bebedouro, PlacaDaParede, Planta } from "./OfficeProps";
-import { PixelWorker } from "./PixelWorker";
 import { Button } from "@/components/ui/button";
 import { botStatusLabel, botVisualStatus } from "@/lib/bots";
 import { useApp } from "@/store/AppStore";
 import type { BotRuntime } from "@/types/bots";
-import "./office.css";
 
 interface AgentOfficeProps {
   runtimes: BotRuntime[];
@@ -170,20 +166,21 @@ export function AgentOffice({
 
   function enviarEntrega(indiceMesa: number, quantidade: number) {
     const mesa = mesas[indiceMesa];
-    const destino = mesa && mesaDoResponsavel(mesa.responsavel);
-    if (!mesa || !destino) return;
-    setEntregas((atual) => [
+    if (!mesa) return;
+    const id = proximoId.current++;
+    setPops((atual) => [
       ...atual,
       {
-        id: proximoId.current++,
-        origem: mesa.posicao,
-        destino: { x: destino.posicao.x - 14, y: destino.posicao.y + 13 },
-        responsavel: destino.chave,
-        camisa: mesa.camisa,
-        cabelo: mesa.cabelo,
-        quantidade,
+        id,
+        texto: `${mesa.runtime.config.name} entregou +${quantidade} ${quantidade === 1 ? "lead" : "leads"}`,
+        x: 0,
+        y: 0,
       },
     ]);
+    window.setTimeout(
+      () => setPops((atual) => atual.filter((pop) => pop.id !== id)),
+      3200,
+    );
   }
 
   // Lead novo no banco: o agente leva os papéis até a mesa do responsável.
@@ -202,78 +199,40 @@ export function AgentOffice({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leadCounts]);
 
-  function aoEntregar(entrega: Entrega) {
-    const destino = mesaDoResponsavel(entrega.responsavel);
-    setRecebendo((atual) => [...atual, entrega.responsavel]);
-    window.setTimeout(
-      () =>
-        setRecebendo((atual) => {
-          const copia = [...atual];
-          const posicao = copia.indexOf(entrega.responsavel);
-          if (posicao >= 0) copia.splice(posicao, 1);
-          return copia;
-        }),
-      1600,
-    );
-    const id = proximoId.current++;
-    setPops((atual) => [
-      ...atual,
-      {
-        id,
-        texto: `+${entrega.quantidade} leads`,
-        x: (destino?.posicao.x ?? 50) + 10,
-        y: (destino?.posicao.y ?? 16) - 16,
-      },
-    ]);
-    window.setTimeout(
-      () => setPops((atual) => atual.filter((pop) => pop.id !== id)),
-      1600,
-    );
-  }
-
   return (
-    <section className="jvs-office flex h-full flex-col border border-white/10">
-      <div className="jvs-office__wall" />
-      <div className="jvs-office__floor" />
-      <div className="jvs-office__spot" style={{ left: "32%", top: "16%" }} />
-      <div className="jvs-office__spot" style={{ left: "58%", top: "48%" }} />
-
-      {/* cabeçalho da sala */}
-      <header className="relative z-40 flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+    <section className="flex h-full flex-col rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl sm:p-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-display text-lg font-bold tracking-tight text-white">
-            Sala da prospecção
-          </p>
+          <p className="text-lg font-semibold tracking-tight text-white">Prospecção</p>
           <p className="text-xs text-white/50">
-            Cada mesa é um agente. Quando ele encontra leads, leva até o responsável.
+            Acompanhe cada agente e os leads entregues ao responsável.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Legenda cor="#22c55e" texto={`${resumo.trabalhando} trabalhando`} />
+          <Legenda cor="#34c759" texto={`${resumo.trabalhando} trabalhando`} />
           <Legenda
-            cor="#6b7280"
+            cor="#8e8e93"
             texto={`${resumo.parados} ${resumo.parados === 1 ? "parado" : "parados"}`}
           />
           <Legenda
-            cor="#38bdf8"
+            cor="#0a84ff"
             texto={`${resumo.concluidos} ${resumo.concluidos === 1 ? "concluído" : "concluídos"}`}
           />
           {indiceUltimaEntrega >= 0 && ultimaEntrega && (
             <Button
               size="sm"
               variant="outline"
-              className="h-8 gap-1.5 border-white/15 bg-black/40 text-[11px] text-white/80 hover:bg-black/60"
+              className="h-8 border-white/15 bg-white/[0.04] text-[11px] text-white/80 hover:bg-white/[0.08]"
               title={`${mesas[indiceUltimaEntrega].runtime.config.name} entregou ${ultimaEntrega.quantidade} lead(s) em ${new Date(ultimaEntrega.quando).toLocaleString("pt-BR")}`}
               onClick={() => enviarEntrega(indiceUltimaEntrega, ultimaEntrega.quantidade)}
             >
-              <Play className="h-3 w-3" /> Última entrega ·{" "}
-              {ultimaEntrega.quantidade.toLocaleString("pt-BR")}{" "}
+              Última entrega · {ultimaEntrega.quantidade.toLocaleString("pt-BR")}{" "}
               {ultimaEntrega.quantidade === 1 ? "lead" : "leads"}
             </Button>
           )}
           <Button
             size="sm"
-            className="h-8 gap-1.5 shadow-glow"
+            className="h-8 gap-1.5"
             disabled={criandoDesabilitado}
             onClick={onNovoAgente}
           >
@@ -282,29 +241,37 @@ export function AgentOffice({
         </div>
       </header>
 
-      {/* sala: cresce para ocupar o espaço disponível na tela */}
-      <div
-        className="relative mt-2 w-full flex-1"
-        style={{ minHeight: alturaSala }}
-      >
-        <PlacaDaParede />
-        <Planta x={5} y={70} />
-        <Planta x={95} y={74} />
-        <Bebedouro x={10} y={40} />
+      {pops.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {pops.map((pop) => (
+            <span
+              key={pop.id}
+              className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1 text-xs text-white/80"
+            >
+              {pop.texto}
+            </span>
+          ))}
+        </div>
+      )}
 
-        {responsaveis.map((responsavel) => (
-          <BossDesk
-            key={responsavel.chave}
-            nome={responsavel.nome}
-            totalLeads={responsavel.leads}
-            x={responsavel.posicao.x}
-            y={responsavel.posicao.y}
-            recebendo={recebendo.includes(responsavel.chave)}
-            camisa={responsavel.camisa}
-            cabelo={responsavel.cabelo}
-          />
-        ))}
+      {responsaveis.length > 0 && (
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+          {responsaveis.map((responsavel) => (
+            <div
+              key={responsavel.chave}
+              className="min-w-[180px] rounded-2xl border border-white/10 bg-black/20 px-3 py-2"
+            >
+              <p className="truncate text-xs text-white/45">Responsável</p>
+              <p className="truncate text-sm font-medium text-white">{responsavel.nome}</p>
+              <p className="mt-1 text-xs tabular-nums text-white/55">
+                {responsavel.leads.toLocaleString("pt-BR")} leads
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
+      <div className="mt-4 grid flex-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {mesas.map((mesa) => {
           const estado = mesa.runtime.checkpoints.scraper?.state ?? {};
           return (
@@ -316,15 +283,11 @@ export function AgentOffice({
               niche={mesa.runtime.config.niche}
               city={estado.cidade_atual || estado.ultima_cidade || ""}
               activity={estado.atividade_atual ?? ""}
-              companies={Number(
-                estado.total_itens || estado.ultima_cidade_total_empresas || 0,
-              )}
+              companies={Number(estado.total_itens || estado.ultima_cidade_total_empresas || 0)}
               leads={leadCounts?.[mesa.runtime.config.id] ?? 0}
               maxLeads={mesa.runtime.config.max_leads}
               cityIndex={Number(estado.indice_cidade || 0)}
-              cityTotal={Number(
-                estado.total_cidades || mesa.runtime.config.cities.length || 0,
-              )}
+              cityTotal={Number(estado.total_cidades || mesa.runtime.config.cities.length || 0)}
               shirt={mesa.camisa}
               hair={mesa.cabelo}
               x={mesa.posicao.x}
@@ -334,95 +297,25 @@ export function AgentOffice({
             />
           );
         })}
-
-        {entregas.map((entrega) => (
-          <Entregador
-            key={entrega.id}
-            destino={entrega.destino}
-            entrega={entrega}
-            onEntregar={() => aoEntregar(entrega)}
-            onFim={() =>
-              setEntregas((atual) => atual.filter((item) => item.id !== entrega.id))
-            }
-          />
-        ))}
-
-        {pops.map((pop) => (
-          <span
-            key={pop.id}
-            className="jvs-office__pop whitespace-nowrap text-sm"
-            style={{ left: `${pop.x}%`, top: `${pop.y}%` }}
-          >
-            {pop.texto}
-          </span>
-        ))}
-
-        {!mesas.length && (
-          <div className="absolute inset-x-0 bottom-24 text-center">
-            <Users className="mx-auto h-8 w-8 text-white/25" />
-            <p className="mt-2 text-sm text-white/50">
-              A sala está vazia. Crie um agente para ocupar a primeira mesa.
-            </p>
-          </div>
-        )}
       </div>
+
+      {!mesas.length && (
+        <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
+          <Users className="h-6 w-6 text-white/30" />
+          <p className="mt-3 text-sm text-white/55">
+            Nenhum agente ainda. Crie o primeiro para começar a prospecção.
+          </p>
+        </div>
+      )}
     </section>
   );
 }
 
 function Legenda({ cor, texto }: { cor: string; texto: string }) {
   return (
-    <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] text-white/70">
-      <span
-        className="h-2 w-2 rounded-full"
-        style={{ background: cor, boxShadow: `0 0 6px ${cor}` }}
-      />
+    <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-2.5 py-1 text-[11px] text-white/70">
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: cor }} />
       {texto}
     </span>
-  );
-}
-
-// Faz o trajeto mesa -> responsável -> mesa, carregando os papéis na ida.
-function Entregador({
-  entrega,
-  destino,
-  onEntregar,
-  onFim,
-}: {
-  entrega: Entrega;
-  destino: Ponto;
-  onEntregar: () => void;
-  onFim: () => void;
-}) {
-  const [posicao, setPosicao] = useState<Ponto>(entrega.origem);
-  const [carregando, setCarregando] = useState(true);
-
-  useEffect(() => {
-    const tempos = [
-      window.setTimeout(() => setPosicao(destino), 60),
-      window.setTimeout(() => {
-        setCarregando(false);
-        onEntregar();
-      }, 2700),
-      window.setTimeout(() => setPosicao(entrega.origem), 3300),
-      window.setTimeout(() => onFim(), 6200),
-    ];
-    return () => tempos.forEach((tempo) => window.clearTimeout(tempo));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <div
-      className="jvs-courier"
-      style={{ left: `${posicao.x}%`, top: `${posicao.y}%` }}
-    >
-      <PixelWorker
-        pose="walking"
-        shirt={entrega.camisa}
-        hair={entrega.cabelo}
-        size={44}
-        carrying={carregando}
-      />
-    </div>
   );
 }

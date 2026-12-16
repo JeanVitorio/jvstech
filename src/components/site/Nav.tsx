@@ -24,10 +24,10 @@ export function Nav() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-4 py-4">
       <nav
-        className={`pointer-events-auto flex w-full max-w-5xl items-center justify-between border-2 px-3 py-2 transition-colors duration-300 ${
+        className={`pointer-events-auto flex w-full max-w-5xl items-center justify-between rounded-full border px-3 py-2 transition-colors duration-300 ${
           solid
-            ? "border-white/10 bg-[#0d0d10] shadow-[5px_5px_0_rgb(0_0_0_/_55%)]"
-            : "border-transparent bg-transparent"
+            ? "border-white/10 bg-black/70 shadow-[0_10px_40px_-24px_rgb(0_0_0_/_80%)] backdrop-blur-2xl"
+            : "border-white/10 bg-black/35 backdrop-blur-xl"
         }`}
       >
         <a href="#topo" className="flex items-center gap-2 pl-2">

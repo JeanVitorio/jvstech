@@ -7,7 +7,7 @@ export function Logo({ size = 32, className = "" }: { size?: number; className?:
       alt="JVS LeadFlow"
       width={size}
       height={size}
-      className={`rounded-lg shadow-glow ${className}`}
+      className={`rounded-lg ${className}`}
       style={{ width: size, height: size }}
     />
   );

@@ -2,8 +2,6 @@ import { useEffect, useRef } from "react";
 import { ArrowRight, Check, Crown, Rocket, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import gsap from "gsap";
 import { LeadFlowLink } from "@/components/site/LeadFlowLink";
-import { PixelWorker } from "@/components/site/pixel/PixelWorker";
-import "@/components/site/pixel/pixel-office.css";
 
 const tiers = [
   {
@@ -120,12 +118,6 @@ export function Pricing() {
           <span className="text-brand">colocar no seu radar.</span>
         </h2>
 
-        {/* a equipe de agentes que vem junto com o plano */}
-        <div className="mt-6 flex items-end justify-center gap-2">
-          <PixelWorker pose="working" shirt="#ff6500" hair="#2b2118" size={34} />
-          <PixelWorker pose="working" shirt="#38bdf8" hair="#4a2c13" size={34} />
-          <PixelWorker pose="working" shirt="#22c55e" hair="#1b1b20" size={34} />
-        </div>
         <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
           Comece sem risco no plano gratuito. Quando quiser acelerar, aumente o volume sem trocar de
           ferramenta, perder dados ou interromper sua operação.
@@ -156,7 +148,7 @@ export function Pricing() {
                 <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary to-transparent opacity-80" />
 
                 {t.featured ? (
-                  <span className="absolute right-5 top-5 border-2 border-[#0a0a0a] bg-brand px-3 py-1 text-[0.56rem] font-bold uppercase tracking-[0.12em] text-primary-foreground">
+                  <span className="absolute right-5 top-5 rounded-full bg-brand px-3 py-1 text-[0.62rem] font-semibold text-primary-foreground">
                     melhor escolha
                   </span>
                 ) : null}
@@ -188,7 +180,7 @@ export function Pricing() {
                   </span>
                 </p>
 
-                <div className="relative mt-5 border-2 border-white/[0.08] bg-white/[0.035] p-4">
+                <div className="relative mt-5 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4">
                   <p className="text-[0.62rem] uppercase tracking-[0.16em] text-foreground/40">
                     Capacidade mensal
                   </p>

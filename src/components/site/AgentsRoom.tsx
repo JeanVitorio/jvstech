@@ -1,11 +1,10 @@
 ﻿import { ArrowRight, Clock3, Inbox, MonitorCheck, Sparkles } from "lucide-react";
 import { LeadFlowLink } from "@/components/site/LeadFlowLink";
-import { OfficeScene } from "@/components/site/pixel/OfficeScene";
 
 const agentes = [
-  { nome: "Distribuidoras", cidade: "Curitiba", camisa: "#ff6500", cabelo: "#2b2118" },
-  { nome: "Suplementos", cidade: "São Paulo", camisa: "#38bdf8", cabelo: "#4a2c13" },
-  { nome: "Contabilidades", cidade: "Pato Branco", camisa: "#22c55e", cabelo: "#1b1b20" },
+  { nome: "Distribuidoras", cidade: "Curitiba" },
+  { nome: "Suplementos", cidade: "São Paulo" },
+  { nome: "Contabilidades", cidade: "Pato Branco" },
 ];
 
 const beneficios = [
@@ -25,7 +24,7 @@ const beneficios = [
     icon: MonitorCheck,
     titulo: "Quem vende é a sua equipe",
     texto:
-      "O agente não fala com o cliente: ele entrega a oportunidade e você acompanha tudo pela sala.",
+      "O agente não fala com o cliente: ele entrega a oportunidade e você acompanha tudo no painel.",
   },
 ];
 
@@ -50,23 +49,38 @@ export function AgentsRoom() {
             </h2>
           </div>
           <p className="max-w-xl text-sm leading-relaxed text-muted-foreground md:text-base">
-            Dentro do LeadFlow cada agente tem a própria mesa. Ele procura as empresas, organiza os
-            contatos e entrega a lista pronta ao responsável. Quem conversa, negocia e fecha
-            continua sendo a sua equipe.
+            Dentro do LeadFlow cada agente busca empresas do nicho escolhido, organiza os
+            contatos e entrega a lista ao responsável. Quem conversa, negocia e fecha continua
+            sendo a sua equipe.
           </p>
         </div>
 
         {/* a sala, desenhada igual à do produto */}
         <div className="pixel-panel mt-12 overflow-hidden md:mt-16">
           <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-7">
-            <p className="font-display text-base font-semibold text-white">Sala da prospecção</p>
+            <p className="font-display text-base font-semibold text-white">Operação</p>
             <div className="flex flex-wrap items-center gap-2">
               <Legenda cor="#22c55e" texto="3 trabalhando" />
               <Legenda cor="#ffb000" texto="leads chegando" />
             </div>
           </div>
 
-          <OfficeScene agentes={agentes} />
+          <ul className="divide-y divide-white/8">
+            {agentes.map((agente) => (
+              <li
+                key={agente.nome}
+                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7"
+              >
+                <div>
+                  <p className="text-sm font-medium text-white">{agente.nome}</p>
+                  <p className="text-xs text-white/45">{agente.cidade}</p>
+                </div>
+                <span className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/70">
+                  Em busca
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -77,7 +91,7 @@ export function AgentsRoom() {
                 key={item.titulo}
                 className="pixel-panel p-6 transition-colors hover:border-primary/40"
               >
-                <span className="grid h-11 w-11 place-items-center border-2 border-primary/40 bg-primary/10">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.04]">
                   <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 font-display text-base font-semibold sm:text-lg">
@@ -92,7 +106,7 @@ export function AgentsRoom() {
         <div className="pixel-panel pixel-panel--brand mt-6 flex flex-col items-center justify-between gap-5 p-6 sm:flex-row sm:px-8">
           <div>
             <p className="font-display text-lg font-semibold">
-              Monte sua sala e deixe o primeiro agente buscando leads.
+              Monte sua operação e deixe o primeiro agente buscando leads.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               Começa no plano Free, com 50 leads por mês e sem cartão.

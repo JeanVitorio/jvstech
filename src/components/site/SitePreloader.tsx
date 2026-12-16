@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import vortex from "@/assets/loading-vortex.mp4";
-import poster from "@/assets/loading-vortex-poster.webp";
 
 const TEMPO_MINIMO_MS = 600;
 const TEMPO_MAXIMO_MS = 3500;
 
-// Loading inicial: cobre a página até ela carregar (ou no máximo 3,5 s) e some com fade.
+// Cobre a página até ela carregar (ou no máximo 3,5 s) e some com fade.
 export function SitePreloader() {
   const [done, setDone] = useState(false);
   const [removed, setRemoved] = useState(false);
@@ -41,25 +39,10 @@ export function SitePreloader() {
         if (done && event.target === event.currentTarget) setRemoved(true);
       }}
     >
-      <div className="jvs-loader__stage">
-        <div className="jvs-loader__glow" />
-        <div className="jvs-loader__ring" />
-        <div className="jvs-loader__logo">
-          <video
-            src={vortex}
-            poster={poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            width={200}
-            height={200}
-            aria-hidden="true"
-          />
-          <span className="jvs-loader__shine" />
-        </div>
+      <div className="jvs-loader__mark" aria-hidden="true">
+        <span className="jvs-loader__spin" />
       </div>
+      <p className="jvs-loader__brand">LeadFlow</p>
       <div className="jvs-loader__bar">
         <span />
       </div>

@@ -12,8 +12,6 @@
     <meta property="og:description" content="Chega de planilhas, gere leads de forma automática e controle seu funil de vendas." />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preload" as="image" href="/src/assets/loading-vortex-poster.webp" />
-    <link rel="preload" as="video" href="/src/assets/loading-vortex.mp4" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Estilos do loading embutidos: precisam valer antes do bundle carregar. -->
     <style>
@@ -29,9 +27,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 28px;
-        background: radial-gradient(circle at 50% 45%, #1c0e05 0%, #050505 62%);
-        font-family: "Sora", system-ui, sans-serif;
+        gap: 16px;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         transition: opacity 0.35s ease, visibility 0.35s ease;
       }
       .jvs-loader.is-done {
@@ -39,107 +37,70 @@
         visibility: hidden;
         pointer-events: none;
       }
-      .jvs-loader__stage {
-        position: relative;
-        width: min(44vw, 200px);
-        aspect-ratio: 1;
+      .jvs-loader__mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
       }
-      .jvs-loader__glow {
-        position: absolute;
-        inset: -28%;
+      .jvs-loader__spin {
+        width: 22px;
+        height: 22px;
         border-radius: 50%;
-        background: radial-gradient(circle, transparent 30%, rgb(255 101 0 / 30%) 50%, rgb(255 45 0 / 6%) 60%, transparent 70%);
-        filter: blur(12px);
-        animation: jvs-glow 2.4s ease-in-out infinite;
+        border: 2px solid rgb(255 255 255 / 16%);
+        border-top-color: #ff7a1a;
+        animation: jvs-spin 0.8s linear infinite;
       }
-      .jvs-loader__ring {
-        position: absolute;
-        inset: -8%;
-        border-radius: 50%;
-        background: conic-gradient(from 0deg, transparent 0 68%, rgb(255 176 0 / 90%) 86%, #ff6500 93%, transparent 100%);
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-        mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-        animation: jvs-spin 1.6s linear infinite;
-      }
-      /* "screen" faz o fundo preto da imagem sumir sobre o brilho. */
-      .jvs-loader__logo {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        mix-blend-mode: screen;
-        animation: jvs-float 2.4s ease-in-out infinite;
-      }
-      .jvs-loader__logo img,
-      .jvs-loader__logo video {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
-        filter: contrast(1.1) saturate(1.2);
-        transform: scale(1.04);
-      }
-      .jvs-loader__shine {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(115deg, transparent 35%, rgb(255 214 170 / 90%) 50%, transparent 65%);
-        mix-blend-mode: overlay;
-        transform: translateX(-120%);
-        animation: jvs-shine 2.4s ease-in-out infinite;
+      .jvs-loader__brand {
+        margin: 0;
+        color: #f5f5f7;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
       }
       .jvs-loader__bar {
-        width: 160px;
+        width: 120px;
         height: 2px;
         overflow: hidden;
-        border-radius: 2px;
-        background: rgb(255 255 255 / 8%);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 10%);
       }
       .jvs-loader__bar span {
         display: block;
         width: 40%;
         height: 100%;
-        background: linear-gradient(90deg, #ffb000, #ff6500, #ff2d00);
-        box-shadow: 0 0 12px #ff6500;
-        animation: jvs-bar 1.4s ease-in-out infinite;
+        border-radius: inherit;
+        background: #ff7a1a;
+        animation: jvs-bar 1.1s ease-in-out infinite;
       }
       .jvs-loader__label {
-        color: rgb(255 255 255 / 55%);
-        font-size: 11px;
-        letter-spacing: 0.35em;
-        text-transform: uppercase;
-        animation: jvs-pulse 2.4s ease-in-out infinite;
+        color: rgb(255 255 255 / 48%);
+        font-size: 13px;
+        letter-spacing: -0.01em;
       }
-      /* Variante dentro das páginas: disco escuro para funcionar nos temas claro e escuro. */
       .jvs-loader--inline {
         position: relative;
         inset: auto;
         z-index: auto;
-        padding: 40px 16px;
-        gap: 18px;
+        padding: 32px 16px;
+        gap: 12px;
         background: none;
+        color: inherit;
       }
-      .jvs-loader--inline .jvs-loader__stage { width: 96px; }
-      .jvs-loader--inline .jvs-loader__stage::before {
-        content: "";
-        position: absolute;
-        inset: -9%;
-        border-radius: 50%;
-        background: radial-gradient(circle, #1c0e05 0%, #050505 70%);
-        box-shadow: 0 0 0 1px rgb(255 101 0 / 14%);
-      }
-      .jvs-loader--inline .jvs-loader__glow { opacity: 0.8; }
+      .jvs-loader--inline .jvs-loader__brand { display: none; }
       .jvs-loader--inline .jvs-loader__label { color: inherit; }
+      .jvs-loader--inline .jvs-loader__spin {
+        border-color: color-mix(in srgb, currentColor 18%, transparent);
+        border-top-color: currentColor;
+      }
       .jvs-loader--inline .jvs-loader__bar { background: color-mix(in srgb, currentColor 18%, transparent); }
-      .jvs-loader--compact { padding: 20px 8px; gap: 12px; }
-      .jvs-loader--compact .jvs-loader__stage { width: 52px; }
-      .jvs-loader--compact .jvs-loader__bar { width: 96px; }
-      .jvs-loader--compact .jvs-loader__label { font-size: 10px; }
-      @keyframes jvs-glow { 50% { opacity: 0.55; transform: scale(0.92); } }
+      .jvs-loader--inline .jvs-loader__bar span { background: currentColor; }
+      .jvs-loader--compact { padding: 16px 8px; gap: 10px; }
+      .jvs-loader--compact .jvs-loader__spin { width: 16px; height: 16px; }
+      .jvs-loader--compact .jvs-loader__bar { width: 88px; }
+      .jvs-loader--compact .jvs-loader__label { font-size: 12px; }
       @keyframes jvs-spin { to { transform: rotate(360deg); } }
-      @keyframes jvs-float { 50% { transform: translateY(-6px) scale(1.02); } }
-      @keyframes jvs-shine { 60%, 100% { transform: translateX(120%); } }
-      @keyframes jvs-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-      @keyframes jvs-pulse { 50% { opacity: 0.45; } }
+      @keyframes jvs-bar { from { transform: translateX(-120%); } to { transform: translateX(280%); } }
       @media (prefers-reduced-motion: reduce) {
         .jvs-loader * { animation: none !important; }
       }
@@ -149,14 +110,8 @@
   <body>
     <!-- Fora do #root: o React não apaga este loading ao montar o app. -->
     <div id="jvs-boot" class="jvs-loader" role="status" aria-live="polite">
-      <div class="jvs-loader__stage">
-        <div class="jvs-loader__glow"></div>
-        <div class="jvs-loader__ring"></div>
-        <div class="jvs-loader__logo">
-          <video src="/src/assets/loading-vortex.mp4" poster="/src/assets/loading-vortex-poster.webp" autoplay muted loop playsinline preload="auto" width="200" height="200"></video>
-          <span class="jvs-loader__shine"></span>
-        </div>
-      </div>
+      <div class="jvs-loader__mark" aria-hidden="true"><span class="jvs-loader__spin"></span></div>
+      <p class="jvs-loader__brand">LeadFlow</p>
       <div class="jvs-loader__bar"><span></span></div>
       <span class="jvs-loader__label">Carregando</span>
     </div>

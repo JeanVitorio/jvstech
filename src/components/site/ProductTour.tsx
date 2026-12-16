@@ -73,7 +73,7 @@ export function ProductTour() {
         </div>
 
         <div className="mt-8 flex justify-center">
-          <div className="inline-flex items-center gap-1 border-2 border-white/[0.08] bg-white/[0.03] p-1">
+          <div className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-xl">
             <Botao ativo={aba === "funil"} onClick={() => setAba("funil")} icone={Columns3}>
               Funil de vendas
             </Botao>
@@ -121,7 +121,7 @@ function Botao({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold transition-colors ${
+      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
         ativo ? "bg-brand text-primary-foreground" : "text-foreground/55 hover:text-foreground/80"
       }`}
     >
@@ -137,7 +137,7 @@ function Funil() {
       {etapas.map((etapa) => (
         <div
           key={etapa.nome}
-          className="min-w-[200px] flex-1 border-2 border-white/[0.08] bg-black/40 p-3"
+          className="min-w-[200px] flex-1 rounded-2xl border border-white/[0.08] bg-black/30 p-3"
         >
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: etapa.cor }} />
@@ -151,7 +151,7 @@ function Funil() {
             {etapa.leads.map((lead) => (
               <div
                 key={lead.nome}
-                className="border-2 border-white/[0.06] bg-[#121214] px-2.5 py-2"
+                className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-2"
               >
                 <p className="truncate text-[0.72rem] font-medium">{lead.nome}</p>
                 <div className="mt-1 flex items-center justify-between gap-2 text-[0.6rem] text-foreground/45">
