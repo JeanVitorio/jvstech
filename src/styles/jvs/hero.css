@@ -384,7 +384,30 @@
   animation-play-state: paused !important;
 }
 
+/* tablet e janela estreita: o parágrafo desce para baixo do título, senão um cobre o outro */
 @media (max-width: 1100px) {
+  .j-hero__texto {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .j-chamada {
+    gap: 18px;
+  }
+
+  .j-dica {
+    display: none;
+  }
+
+  .j-sombra {
+    background: linear-gradient(
+      0deg,
+      rgb(12 5 7 / 90%),
+      rgb(12 5 7 / 62%) 34%,
+      transparent 60%
+    );
+  }
+
   .j-hud--dir,
   .j-hud--esq {
     top: 84px;
