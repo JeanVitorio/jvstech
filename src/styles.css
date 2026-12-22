@@ -1,6 +1,13 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./styles/jvs/base.css";
+@import "./styles/jvs/hero.css";
+@import "./styles/jvs/olhar.css";
+@import "./styles/jvs/previa.css";
+@import "./styles/jvs/garras.css";
+@import "./styles/jvs/trilha.css";
+@import "./styles/jvs/final.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { LogoLobo } from "@/components/site/jvs/Pecas";
 
-const TEMPO_MINIMO_MS = 600;
+// O bastante para o lobo terminar de se desenhar.
+const TEMPO_MINIMO_MS = 1500;
 const TEMPO_MAXIMO_MS = 3500;
 
 // Cobre a página até ela carregar (ou no máximo 3,5 s) e some com fade.
+// Ao sair, avisa a página ("jvs:pronto") para a entrada das animações começar.
 export function SitePreloader() {
   const [done, setDone] = useState(false);
   const [removed, setRemoved] = useState(false);
@@ -14,7 +17,11 @@ export function SitePreloader() {
       window.removeEventListener("load", finish);
       window.clearTimeout(limit);
       const wait = Math.max(0, TEMPO_MINIMO_MS - performance.now());
-      timer = window.setTimeout(() => setDone(true), wait);
+      timer = window.setTimeout(() => {
+        setDone(true);
+        document.documentElement.dataset["pronto"] = "1";
+        window.dispatchEvent(new Event("jvs:pronto"));
+      }, wait);
     };
     const limit = window.setTimeout(finish, TEMPO_MAXIMO_MS);
     if (document.readyState === "complete") finish();
@@ -39,14 +46,8 @@ export function SitePreloader() {
         if (done && event.target === event.currentTarget) setRemoved(true);
       }}
     >
-      <div className="jvs-loader__mark" aria-hidden="true">
-        <span className="jvs-loader__spin" />
-      </div>
-      <p className="jvs-loader__brand">LeadFlow</p>
-      <div className="jvs-loader__bar">
-        <span />
-      </div>
-      <span className="jvs-loader__label">Carregando</span>
+      <LogoLobo id="fogo-carrega" className="j-carrega" />
+      <span className="sr-only">Carregando</span>
     </div>
   );
 }

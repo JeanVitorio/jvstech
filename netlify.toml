@@ -1,6 +1,17 @@
 # ---------------------------------------------------------
 # Aplicativo JVS LeadFlow incorporado ao site principal
+# O login público não aparece na home: só quem digita o endereço chega aqui.
 # ---------------------------------------------------------
+[[redirects]]
+  from = "/login"
+  to = "/LeadFlow/login"
+  status = 302
+
+[[redirects]]
+  from = "/loguin"
+  to = "/LeadFlow/login"
+  status = 302
+
 [[redirects]]
   from = "/LeadFlow"
   to = "/LeadFlow/"

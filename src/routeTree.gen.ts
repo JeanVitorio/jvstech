@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as LoguinRouteImport } from './routes/loguin'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ReembolsoRouteImport } from './routes/reembolso'
 import { Route as TermosRouteImport } from './routes/termos'
@@ -23,6 +25,16 @@ const IndexRoute = IndexRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoguinRoute = LoguinRouteImport.update({
+  id: '/loguin',
+  path: '/loguin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
@@ -44,6 +56,8 @@ const TermosRoute = TermosRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
+  '/login': typeof LoginRoute
+  '/loguin': typeof LoguinRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/termos': typeof TermosRoute
@@ -51,6 +65,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
+  '/login': typeof LoginRoute
+  '/loguin': typeof LoguinRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/termos': typeof TermosRoute
@@ -59,21 +75,47 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cookies': typeof CookiesRoute
+  '/login': typeof LoginRoute
+  '/loguin': typeof LoguinRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reembolso': typeof ReembolsoRoute
   '/termos': typeof TermosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cookies' | '/privacidade' | '/reembolso' | '/termos'
+  fullPaths:
+    | '/'
+    | '/cookies'
+    | '/login'
+    | '/loguin'
+    | '/privacidade'
+    | '/reembolso'
+    | '/termos'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cookies' | '/privacidade' | '/reembolso' | '/termos'
-  id: '__root__' | '/' | '/cookies' | '/privacidade' | '/reembolso' | '/termos'
+  to:
+    | '/'
+    | '/cookies'
+    | '/login'
+    | '/loguin'
+    | '/privacidade'
+    | '/reembolso'
+    | '/termos'
+  id:
+    | '__root__'
+    | '/'
+    | '/cookies'
+    | '/login'
+    | '/loguin'
+    | '/privacidade'
+    | '/reembolso'
+    | '/termos'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CookiesRoute: typeof CookiesRoute
+  LoginRoute: typeof LoginRoute
+  LoguinRoute: typeof LoguinRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   ReembolsoRoute: typeof ReembolsoRoute
   TermosRoute: typeof TermosRoute
@@ -93,6 +135,20 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/loguin': {
+      id: '/loguin'
+      path: '/loguin'
+      fullPath: '/loguin'
+      preLoaderRoute: typeof LoguinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidade': {
@@ -122,6 +178,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CookiesRoute: CookiesRoute,
+  LoginRoute: LoginRoute,
+  LoguinRoute: LoguinRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   ReembolsoRoute: ReembolsoRoute,
   TermosRoute: TermosRoute,

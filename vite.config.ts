@@ -12,4 +12,16 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      proxy: {
+        "/LeadFlow": {
+          target: "http://127.0.0.1:8080",
+          changeOrigin: true,
+          // sem o websocket, o LeadFlow perde a conexão de desenvolvimento e recarrega sem parar
+          ws: true,
+        },
+      },
+    },
+  },
 });

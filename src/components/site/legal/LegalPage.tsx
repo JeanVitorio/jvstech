@@ -24,7 +24,7 @@ export function LegalPage({ title, summary, children }: LegalPageProps) {
           <a href="/" className="flex items-center gap-2">
             <img src={logo} alt="" className="h-8 w-8 object-contain" />
             <span className="font-display text-sm font-semibold tracking-tight">
-              JVS <span className="text-brand">LeadFlow</span>
+              JVS <span className="text-brand">Tech</span>
             </span>
           </a>
           <a href="/" className="text-xs font-medium text-foreground/80 hover:text-primary">

@@ -1,0 +1,456 @@
+/* Hero: palco preso com a ilha do lobo entre nuvens em brasa. */
+.j-hero {
+  position: relative;
+  height: 210svh;
+}
+
+.j-palco {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--noite);
+}
+
+.j-camada,
+.j-camada__in {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.j-camada {
+  will-change: transform;
+}
+
+.j-camada--ilha {
+  transform-origin: 56% 42%;
+}
+
+.j-camada--frente {
+  transform-origin: 50% 85%;
+}
+
+.j-camada--muro {
+  transform: translate3d(0, 120%, 0);
+}
+
+.j-ceu {
+  position: absolute;
+  inset: -12% -6%;
+  background:
+    radial-gradient(60% 46% at 56% 66%, rgb(255 122 30 / 62%), transparent 72%),
+    linear-gradient(
+      180deg,
+      #0b0710 0%,
+      #1d0d1a 20%,
+      #43161f 40%,
+      #8c2f1c 57%,
+      #d9601c 70%,
+      #f49a45 80%,
+      #7a2f1c 100%
+    );
+}
+
+.j-estrelas {
+  position: absolute;
+  inset: 0 0 52%;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 22%, #fff3e4, transparent),
+    radial-gradient(1px 1px at 27% 58%, #ffd9ad, transparent),
+    radial-gradient(1.4px 1.4px at 41% 14%, #fff3e4, transparent),
+    radial-gradient(1px 1px at 63% 38%, #ffd9ad, transparent),
+    radial-gradient(1.2px 1.2px at 78% 18%, #fff3e4, transparent),
+    radial-gradient(1px 1px at 91% 49%, #ffd9ad, transparent);
+  background-size: 420px 260px;
+  opacity: 0.5;
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+
+/* o sol baixo atrás da ilha: é ele que recorta a silhueta do lobo */
+.j-sol {
+  --d: min(58vw, 74svh);
+  position: absolute;
+  left: calc(56% - var(--d) / 2);
+  top: calc(42% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe0a8 0%, #ffab4c 34%, #ff7019 68%, #e2470c 100%);
+  box-shadow:
+    0 0 90px 10px rgb(255 140 50 / 55%),
+    0 0 260px 90px rgb(255 98 20 / 34%);
+}
+
+.j-nuvem {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  transform: translate3d(var(--x, 0), 0, 0);
+  animation: j-deriva var(--dur, 120s) linear var(--atraso, 0s) infinite;
+}
+
+.j-nuvem img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.j-nuvem--vira img {
+  transform: scaleX(-1);
+}
+
+@keyframes j-deriva {
+  from {
+    transform: translate3d(var(--de), 0, 0);
+  }
+  to {
+    transform: translate3d(var(--ate), 0, 0);
+  }
+}
+
+.j-camada--fundo .j-nuvem img {
+  filter: blur(1px) brightness(0.92);
+}
+
+.j-camada--muro .j-nuvem img {
+  filter: blur(3px) brightness(0.72) saturate(0.9);
+}
+
+/* as faixas de névoa descem muito além da tela: nenhuma ponta reta aparece na saída */
+.j-neblina {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+}
+
+.j-neblina--horizonte {
+  top: 66%;
+  bottom: -200%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(122 48 30 / 80%) 12%,
+    #3a171b 34%,
+    #1a0c10 70%
+  );
+}
+
+.j-neblina--frente {
+  top: 80%;
+  bottom: -300%;
+  background: linear-gradient(180deg, transparent, rgb(46 19 20 / 72%) 10%, #180b0e 30%);
+}
+
+.j-neblina--muro {
+  top: 70%;
+  bottom: -200%;
+  background: linear-gradient(180deg, transparent, var(--carvao) 18%);
+}
+
+.j-ilha {
+  --w: min(50vw, 82svh);
+  position: absolute;
+  left: 57%;
+  top: 46.5%;
+  width: var(--w);
+  aspect-ratio: 1168 / 1146;
+  transform: translate(-50%, -50%);
+}
+
+.j-ilha__flutua {
+  position: absolute;
+  inset: 0;
+  animation: j-flutua 7.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.j-ilha img {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes j-flutua {
+  from {
+    transform: translate3d(0, -0.9%, 0) rotate(-0.4deg);
+  }
+  to {
+    transform: translate3d(0, 1%, 0) rotate(0.35deg);
+  }
+}
+
+/* a luz da cabana e a lava na rocha respiram */
+.j-ilha__luz,
+.j-ilha__lava {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+
+.j-ilha__luz {
+  left: 54%;
+  top: 14%;
+  width: 28%;
+  height: 25%;
+  background: radial-gradient(closest-side, rgb(255 142 48 / 62%), transparent);
+  animation: j-fogo 4.2s ease-in-out infinite;
+}
+
+.j-ilha__lava {
+  left: 38%;
+  top: 64%;
+  width: 34%;
+  height: 25%;
+  background: radial-gradient(closest-side, rgb(255 84 12 / 60%), transparent);
+  animation: j-fogo 3.1s ease-in-out -1s infinite;
+}
+
+@keyframes j-fogo {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  22% {
+    opacity: 0.95;
+  }
+  38% {
+    opacity: 0.62;
+  }
+  64% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.7;
+  }
+}
+
+.j-sombra,
+.j-veu,
+.j-brasas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.j-sombra {
+  background:
+    radial-gradient(46% 42% at 20% 84%, rgb(12 5 7 / 78%), transparent 100%),
+    radial-gradient(34% 36% at 86% 84%, rgb(12 5 7 / 82%), transparent 100%),
+    linear-gradient(0deg, rgb(12 5 7 / 74%), rgb(12 5 7 / 30%) 26%, transparent 46%);
+}
+
+.j-veu {
+  background: var(--carvao);
+  opacity: 0;
+}
+
+.j-hero__texto {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  align-content: end;
+  gap: 40px;
+  padding: 0 var(--margem) 8.6svh;
+  will-change: transform, opacity;
+}
+
+.j-marca {
+  margin: 0 0 -0.12em -0.04em;
+  font-size: min(8vw, 15.5svh);
+  font-variation-settings:
+    "wdth" 106,
+    "wght" 640;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+.j-marca__linha {
+  display: block;
+  white-space: nowrap;
+}
+
+.j-marca__peca {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.08em 0.08em 0.22em 0.04em;
+  margin: -0.08em -0.08em -0.22em -0.04em;
+  vertical-align: top;
+}
+
+.j-marca__vao {
+  display: inline-block;
+  width: 0.24em;
+}
+
+.j-letra {
+  display: inline-block;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+  transform-origin: 0 100%;
+}
+
+.j-chamada {
+  display: grid;
+  gap: 24px;
+}
+
+.j-chamada p {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.42vw, 1.5rem);
+  font-weight: 460;
+  line-height: 1.26;
+  letter-spacing: -0.018em;
+}
+
+.j-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.j-linha > span {
+  display: block;
+  white-space: nowrap;
+}
+
+.j-hero__acoes {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.j-hud,
+.j-dica {
+  position: absolute;
+  margin: 0;
+  color: var(--papel);
+  font: 400 0.8rem/1.6 var(--mono);
+  opacity: var(--some, 1);
+  text-shadow: 0 1px 10px rgb(10 5 6 / 70%);
+}
+
+.j-hud p {
+  margin: 0;
+}
+
+.j-hud {
+  top: 26px;
+}
+
+.j-hud--esq {
+  left: var(--margem);
+}
+
+.j-hud--dir {
+  right: var(--margem);
+  text-align: right;
+}
+
+.j-hud__busca {
+  color: var(--ambar);
+}
+
+.j-hud__busca i {
+  display: inline-block;
+  width: 7px;
+  height: 1em;
+  margin-left: 3px;
+  background: var(--brasa);
+  vertical-align: -0.15em;
+  animation: j-pisca 1s steps(2) infinite;
+}
+
+@keyframes j-pisca {
+  to {
+    opacity: 0;
+  }
+}
+
+.j-dica {
+  left: 50%;
+  bottom: 2.4svh;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.j-palco--parado * {
+  animation-play-state: paused !important;
+}
+
+@media (max-width: 1100px) {
+  .j-hud--dir,
+  .j-hud--esq {
+    top: 84px;
+  }
+}
+
+@media (max-width: 760px) {
+  .j-hero {
+    height: 185svh;
+  }
+
+  .j-sol {
+    --d: min(80vw, 38svh);
+    left: calc(50% - var(--d) / 2);
+    top: calc(35% - var(--d) / 2);
+  }
+
+  .j-ilha {
+    --w: min(96vw, 52svh);
+    left: 50%;
+    top: 35%;
+  }
+
+  .j-neblina--horizonte {
+    top: 54%;
+  }
+
+  .j-neblina--frente {
+    top: 66%;
+  }
+
+  .j-sombra {
+    background: linear-gradient(0deg, rgb(12 5 7 / 92%), rgb(12 5 7 / 70%) 34%, transparent 62%);
+  }
+
+  .j-hero__texto {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+
+  .j-marca {
+    font-size: min(16.4vw, 9.6svh);
+  }
+
+  .j-marca__linha .j-marca__peca {
+    display: table;
+  }
+
+  .j-marca__vao,
+  .j-dica {
+    display: none;
+  }
+
+  .j-chamada {
+    gap: 18px;
+  }
+
+  .j-hud {
+    top: 82px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j-hero {
+    height: 100svh;
+  }
+}

@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 
 const WHATSAPP_URL =
-  "https://wa.me/5546991163405?text=Ol%C3%A1%21%20Gostaria%20de%20conhecer%20o%20JVS%20LeadFlow.";
+  "https://wa.me/5546991163405?text=Ol%C3%A1%21%20Quero%20um%20site%20para%20a%20minha%20empresa.";
 
 export function WhatsAppSupport() {
   return (
