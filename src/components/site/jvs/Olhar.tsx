@@ -3,6 +3,7 @@ import olhar from "@/assets/cena/olhar.webp";
 import {
   amortecer,
   aoQuadro,
+  limitar,
   pertoDaTela,
   progressoPreso,
   semMovimento,
@@ -50,20 +51,23 @@ export function Olhar() {
       luz.x = amortecer(luz.x, alvo.x, 0.09, dt);
       luz.y = amortecer(luz.y, alvo.y, 0.09, dt);
       luz.luz = amortecer(luz.luz, alvo.luz, 0.06, dt);
+      // a leitura já começa enquanto a tela sobe: quando ela prende, a primeira frase está acesa
+      const entrada = limitar(1 - secao.getBoundingClientRect().top / window.innerHeight);
+      const leitura = limitar((entrada - 0.5) / 0.5) * 0.4 + limitar(p / 0.55) * 0.6;
       const s = secao.style;
-      s.setProperty("--olhos", suave(0, 0.07, p).toFixed(3));
-      s.setProperty("--rosto", suave(0.3, 0.86, p).toFixed(3));
+      s.setProperty("--olhos", suave(0.45, 0.85, entrada).toFixed(3));
+      s.setProperty("--rosto", suave(0.02, 0.6, p).toFixed(3));
       s.setProperty("--zoom", (1.14 - p * 0.14).toFixed(4));
       s.setProperty("--lx", `${luz.x.toFixed(2)}%`);
       s.setProperty("--ly", `${luz.y.toFixed(2)}%`);
       s.setProperty("--lanterna", (luz.luz * 0.85).toFixed(3));
-      const acesas = suave(0.04, 0.8, p) * (TOTAL + 2);
+      const acesas = leitura * (TOTAL + 2);
       palavras.forEach((el, i) =>
         el.style.setProperty("--acesa", suave(0, 2, acesas - i).toFixed(3)),
       );
-      abas[2]?.classList.toggle("j-aba--fechada", p > 0.5);
-      abas[1]?.classList.toggle("j-aba--fechada", p > 0.58);
-      abas[0]?.classList.toggle("j-aba--sozinha", p > 0.62);
+      abas[2]?.classList.toggle("j-aba--fechada", p > 0.34);
+      abas[1]?.classList.toggle("j-aba--fechada", p > 0.42);
+      abas[0]?.classList.toggle("j-aba--sozinha", p > 0.46);
     });
     return () => {
       parar();

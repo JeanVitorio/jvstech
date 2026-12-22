@@ -35,7 +35,8 @@ export function Duvidas() {
         {DUVIDAS.map((d, i) => (
           <div
             key={d.p}
-            className={i === aberta ? "j-duvida j-duvida--aberta" : "j-duvida"}
+            className="j-duvida"
+            data-aberta={i === aberta}
             data-sobe
             style={{ "--i": i } as CSSProperties}
           >

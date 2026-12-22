@@ -2,7 +2,7 @@
 .j-olhar {
   position: relative;
   z-index: 2;
-  height: 340svh;
+  height: 190svh;
   margin-top: -30svh;
 }
 
@@ -164,7 +164,7 @@
 
 @media (max-width: 760px) {
   .j-olhar {
-    height: 300svh;
+    height: 180svh;
   }
 
   .j-olhar__foto {

@@ -39,7 +39,7 @@
   transition: color 0.3s;
 }
 
-.j-duvida--aberta button {
+.j-duvida[data-aberta="true"] button {
   color: var(--ambar);
 }
 
@@ -70,7 +70,7 @@
   transform: rotate(90deg);
 }
 
-.j-duvida--aberta i::after {
+.j-duvida[data-aberta="true"] i::after {
   transform: rotate(0deg);
 }
 
@@ -80,7 +80,7 @@
   transition: grid-template-rows 0.6s var(--macio);
 }
 
-.j-duvida--aberta .j-duvida__corpo {
+.j-duvida[data-aberta="true"] .j-duvida__corpo {
   grid-template-rows: 1fr;
 }
 
@@ -93,7 +93,7 @@
   line-height: 1.5;
 }
 
-.j-duvida--aberta .j-duvida__corpo p {
+.j-duvida[data-aberta="true"] .j-duvida__corpo p {
   padding-bottom: 28px;
 }
 
