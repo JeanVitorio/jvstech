@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Nuvens } from "./Nuvens";
-import { Botao, Frase, LogoLobo, MENSAGEM_PADRAO, linkWhatsApp } from "./Pecas";
+import { Botao, Frase, LogoLobo, linkWhatsApp } from "./Pecas";
 import { criarBrasas } from "./motion/brasas";
 import { criarNuvens } from "./motion/nuvens";
 import {
@@ -11,9 +11,11 @@ import {
   semMovimento,
   suave,
 } from "./motion/util";
+import { useTextos } from "./textos";
 
 // O lobo da marca nasce atrás das nuvens, traço por traço, e pega fogo no fim da rolagem.
 export function Final() {
+  const t = useTextos();
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -55,14 +57,14 @@ export function Final() {
         <canvas className="j-brasas" aria-hidden="true" />
         <div className="j-final__texto">
           <h2 className="j-titulo">
-            <Frase texto="O próximo cliente já está procurando. Deixa ele *encontrar você.*" />
+            <Frase texto={t.final.titulo} />
           </h2>
           <div className="j-final__acao">
-            <Botao tom="brasa" href={linkWhatsApp(MENSAGEM_PADRAO)}>
-              Quero meu site
+            <Botao tom="brasa" href={linkWhatsApp(t.mensagem)}>
+              {t.nav.cta}
             </Botao>
             <p>
-              Sem formulário. Você cai direto na conversa: <b>(46) 99116-3405</b>
+              {t.final.texto} <b>(46) 99116-3405</b>
             </p>
           </div>
         </div>

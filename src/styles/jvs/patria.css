@@ -1,0 +1,251 @@
+/* A bandeira hasteada pela rolagem, e a fita de cetim que costura papel e noite. */
+.j-patria {
+  position: relative;
+  z-index: 2;
+  height: 180svh;
+  margin-top: -30svh;
+}
+
+.j-patria::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: 30svh;
+  background: linear-gradient(180deg, transparent, var(--carvao));
+  pointer-events: none;
+}
+
+.j-patria__palco {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--carvao) 0%,
+    #1a0c16 22%,
+    #4a1a1e 48%,
+    #9c3f1b 70%,
+    #3a1613 90%,
+    var(--carvao) 100%
+  );
+}
+
+.j-patria__palco > canvas,
+.j-patria__nuvens,
+.j-patria__sombra {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.j-patria__sol {
+  --d: min(56vw, 96svh);
+  position: absolute;
+  left: calc(72% - var(--d) / 2);
+  top: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffcf86 0%, #ff9b3a 38%, #f2611a 70%, #b8380e 100%);
+  box-shadow:
+    0 0 80px 8px rgb(255 140 50 / 45%),
+    0 0 260px 90px rgb(255 98 20 / 32%);
+  opacity: 0.88;
+}
+
+/* mastro de metal com a ponta dourada */
+.j-mastro {
+  --grossura: clamp(6px, 0.6vw, 11px);
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--mastro, 45.5%) - var(--grossura));
+  top: 7%;
+  bottom: -2%;
+  width: var(--grossura);
+  border-radius: 9px 9px 0 0;
+  background: linear-gradient(90deg, #1b100d, #d9c3aa 34%, #8b7463 52%, #2a1b16);
+}
+
+.j-mastro::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 3px);
+  width: calc(var(--grossura) * 2.3);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff0c4, #ffbf47 38%, #a65a10 82%);
+  transform: translateX(-50%);
+}
+
+.j-patria__sombra {
+  background:
+    radial-gradient(48% 74% at 8% 56%, rgb(12 5 7 / 88%), transparent 100%),
+    linear-gradient(0deg, var(--carvao), transparent 26%);
+}
+
+.j-patria__texto {
+  position: absolute;
+  left: var(--margem);
+  top: 50%;
+  width: min(40vw, 760px);
+  transform: translateY(-50%);
+}
+
+.j-patria__texto .j-rotulo {
+  color: var(--ambar);
+}
+
+.j-patria__texto .j-titulo {
+  font-size: min(5vw, 10.4svh);
+}
+
+.j-patria__texto .j-texto {
+  max-width: 29rem;
+}
+
+.j-patria__fixa {
+  display: none;
+}
+
+/* sem WebGL ou com movimento reduzido: a bandeira oficial, parada */
+.j-patria--parada {
+  height: 100svh;
+  margin-top: 0;
+}
+
+.j-patria--parada .j-patria__pano {
+  display: none;
+}
+
+.j-patria--parada .j-patria__fixa {
+  position: absolute;
+  left: 45.5%;
+  top: 16%;
+  display: block;
+  width: min(48vw, 94svh);
+  filter: brightness(0.86);
+}
+
+.j-legado {
+  position: relative;
+  z-index: 4;
+  padding: calc(9vw + 12svh) var(--margem) 16svh;
+  background: linear-gradient(180deg, #170a0a, var(--carvao) 60%);
+}
+
+.j-legado__fita {
+  --alto: max(170px, 19vw);
+  position: absolute;
+  left: 0;
+  top: calc(var(--alto) / -2);
+  width: 100%;
+  height: var(--alto);
+  pointer-events: none;
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 42%));
+}
+
+.j-legado .j-titulo {
+  max-width: 17ch;
+  font-size: clamp(2.1rem, 4.2vw, 4.4rem);
+}
+
+.j-legado ol {
+  margin: 10svh 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.j-legado li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 20px clamp(24px, 4vw, 80px);
+  padding: 4.2svh 0;
+}
+
+.j-legado li .j-texto {
+  margin: 0 0 0.6em;
+}
+
+/* a frase se enche de luz da esquerda para a direita */
+.j-legado__frase {
+  margin: 0;
+  padding-bottom: 0.12em;
+  background: linear-gradient(90deg, #fff3e4 46%, #ff8a24 50%, rgb(255 243 228 / 15%) 54%);
+  background-size: 220% 100%;
+  background-position: calc((1 - var(--cheio, 0)) * 100%) 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-size: clamp(2.4rem, 5.7vw, 6.6rem);
+  font-variation-settings: "wdth" 110;
+  font-weight: 660;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+@media (max-width: 900px) {
+  .j-patria {
+    height: 165svh;
+  }
+
+  /* o mastro some antes de chegar no texto */
+  .j-patria .j-mastro {
+    bottom: 34%;
+  }
+
+  .j-patria .j-mastro::after {
+    content: "";
+    position: absolute;
+    inset: 72% -1px -1px;
+    background: linear-gradient(180deg, transparent, #1a0d0b 92%);
+  }
+
+  .j-patria__sol {
+    --d: min(86vw, 46svh);
+    left: calc(54% - var(--d) / 2);
+    top: 14%;
+  }
+
+  .j-patria__sombra {
+    background: linear-gradient(0deg, var(--carvao) 6%, rgb(12 5 7 / 80%) 40%, transparent 62%);
+  }
+
+  .j-patria__texto {
+    top: auto;
+    bottom: 6svh;
+    right: var(--margem);
+    width: auto;
+    transform: none;
+  }
+
+  .j-patria__texto .j-rotulo {
+    margin-bottom: 12px;
+  }
+
+  .j-patria__texto .j-titulo {
+    font-size: min(10.2vw, 6svh);
+  }
+
+  .j-patria__texto .j-texto {
+    margin-top: 16px;
+  }
+
+  .j-patria--parada .j-patria__fixa {
+    left: 9%;
+    width: min(84vw, 62svh);
+  }
+
+  .j-legado li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .j-legado__frase {
+    font-size: min(12vw, 5rem);
+  }
+}

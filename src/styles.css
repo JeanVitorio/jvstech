@@ -3,11 +3,16 @@
 @import "tw-animate-css";
 @import "./styles/jvs/base.css";
 @import "./styles/jvs/hero.css";
-@import "./styles/jvs/olhar.css";
+@import "./styles/jvs/patria.css";
 @import "./styles/jvs/previa.css";
+@import "./styles/jvs/anuncios.css";
 @import "./styles/jvs/garras.css";
-@import "./styles/jvs/trilha.css";
+@import "./styles/jvs/servicos.css";
+@import "./styles/jvs/minis.css";
+@import "./styles/jvs/alcance.css";
+@import "./styles/jvs/duvidas.css";
 @import "./styles/jvs/final.css";
+@import "./styles/jvs/convite.css";
 
 @custom-variant dark (&:is(.dark *));
 

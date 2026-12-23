@@ -1,0 +1,226 @@
+/* Bandeirinhas de idioma no canto e o convite com a bandeira no mastro. */
+.j-idiomas {
+  position: fixed;
+  top: 20px;
+  right: var(--margem);
+  z-index: 50;
+  display: flex;
+  border: 1px solid rgb(255 220 180 / 13%);
+  border-radius: 999px;
+  background: rgb(14 8 7 / 62%);
+  backdrop-filter: blur(18px) saturate(150%);
+  transition: transform 0.6s var(--macio);
+}
+
+.j-idiomas--oculto {
+  transform: translateY(-340%);
+}
+
+.j-idiomas button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.j-idiomas button:first-child {
+  margin-left: 4px;
+}
+.j-idiomas button:last-child {
+  margin-right: 4px;
+}
+
+.j-idiomas span {
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.3s;
+}
+
+.j-idiomas :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.j-idiomas button[aria-pressed="true"] span,
+.j-idiomas button:hover span {
+  opacity: 1;
+}
+
+.j-idiomas button[aria-pressed="true"] span {
+  box-shadow:
+    0 0 0 2px #140b0a,
+    0 0 0 4px var(--ambar);
+}
+
+/* o canto direito é das bandeiras: a busca desce */
+.j-hud--dir {
+  top: 86px;
+}
+
+.j-convite {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100svh - 28px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden auto;
+  border: 1px solid rgb(255 220 180 / 18%);
+  border-radius: 28px;
+  background: #140a09;
+  color: var(--papel);
+  box-shadow: 0 40px 140px -20px rgb(255 98 16 / 50%);
+}
+
+.j-convite[open] {
+  animation: j-convite 0.7s var(--macio);
+}
+
+.j-convite::backdrop {
+  background: rgb(8 4 5 / 74%);
+}
+
+@keyframes j-convite {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.94);
+  }
+}
+
+.j-convite__cena {
+  position: relative;
+  height: min(300px, 36svh);
+  overflow: hidden;
+  background:
+    radial-gradient(42% 60% at 58% 62%, rgb(255 178 92 / 85%), transparent 100%),
+    linear-gradient(180deg, #1d0d1a, #6d2417 48%, #d9601c 82%, #140a09);
+}
+
+.j-convite__cena::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: linear-gradient(0deg, #140a09, transparent);
+}
+
+.j-convite__cena canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.j-convite .j-mastro {
+  --grossura: 8px;
+  --mastro: 20%;
+}
+
+.j-convite__texto {
+  padding: 6px clamp(20px, 5vw, 36px) clamp(22px, 5vw, 34px);
+}
+
+.j-convite h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 6vw, 2.5rem);
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.j-convite__texto > p {
+  margin: 14px 0 0;
+  color: rgb(255 243 228 / 80%);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.j-convite__texto > .j-convite__relogio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  color: var(--ambar);
+  font-variant-numeric: tabular-nums;
+}
+
+.j-convite__relogio b {
+  font-weight: 500;
+}
+
+.j-convite__relogio svg {
+  flex: none;
+  width: 48px;
+}
+
+.j-convite__relogio circle {
+  fill: none;
+  stroke: rgb(255 220 180 / 18%);
+  stroke-width: 3.5;
+}
+
+.j-convite__relogio circle + circle {
+  stroke: var(--brasa);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.j-convite__relogio text {
+  fill: var(--papel);
+  font-size: 17px;
+  font-weight: 640;
+  text-anchor: middle;
+}
+
+.j-convite__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 20px;
+}
+
+.j-convite__ficar {
+  min-height: 48px;
+  color: rgb(255 243 228 / 86%);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 1240px) {
+  .j-idiomas {
+    top: 80px;
+    right: 12px;
+  }
+
+  .j-hud--dir {
+    top: 136px;
+  }
+}
+
+@media (max-width: 760px) {
+  .j-hud--dir {
+    display: none;
+  }
+
+  .j-convite__acoes .j-botao {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .j-convite__ficar {
+    width: 100%;
+  }
+}

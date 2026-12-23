@@ -1,0 +1,171 @@
+/* Quatro passos ao lado do mapa do Brasil em pontos de luz. */
+.j-alcance {
+  position: relative;
+  z-index: 3;
+  height: 290svh;
+}
+
+.j-alcance__palco {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background:
+    radial-gradient(46% 62% at 72% 52%, rgb(255 98 16 / 20%), transparent 100%), var(--carvao);
+}
+
+.j-alcance canvas {
+  position: absolute;
+  right: 1vw;
+  top: 4svh;
+  width: 56vw;
+  height: 92svh;
+}
+
+.j-alcance__texto {
+  position: absolute;
+  left: var(--margem);
+  top: 50%;
+  width: min(39vw, 720px);
+  transform: translateY(-50%);
+}
+
+.j-alcance__texto .j-titulo {
+  font-size: min(4.7vw, 9.4svh);
+}
+
+.j-alcance ol {
+  margin: 4.6svh 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.j-alcance__passo {
+  border-top: 1px solid rgb(255 220 180 / 14%);
+  opacity: 0.42;
+  transition: opacity 0.5s ease;
+}
+
+.j-alcance__passo h3 {
+  margin: 0;
+  padding: 1.7svh 0;
+  font-size: min(2.1vw, 4svh);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.j-alcance__passo > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--macio);
+}
+
+.j-alcance__passo p {
+  overflow: hidden;
+  margin: 0;
+  max-width: 30rem;
+  color: rgb(255 243 228 / 78%);
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
+}
+
+.j-alcance__passo[data-estado="feito"] {
+  opacity: 0.72;
+}
+
+.j-alcance__passo[data-estado="agora"] {
+  opacity: 1;
+}
+
+.j-alcance__passo[data-estado="agora"] h3 {
+  color: var(--ambar);
+}
+
+.j-alcance__passo[data-estado="agora"] > div {
+  grid-template-rows: 1fr;
+}
+
+.j-alcance__passo[data-estado="agora"] p {
+  padding-bottom: 2.2svh;
+}
+
+.j-alcance__nota {
+  margin: 0;
+  padding-top: 2.2svh;
+  border-top: 1px solid rgb(255 220 180 / 14%);
+  color: rgb(255 243 228 / 70%);
+}
+
+.j-alcance--parado {
+  height: auto;
+}
+
+.j-alcance--parado .j-alcance__palco {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+}
+
+.j-alcance--parado .j-alcance__texto {
+  position: relative;
+  top: 0;
+  padding: 10svh 0;
+  transform: none;
+}
+
+.j-alcance--parado .j-alcance__passo {
+  opacity: 1;
+}
+
+.j-alcance--parado .j-alcance__passo > div {
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 900px) {
+  .j-alcance {
+    height: 260svh;
+  }
+
+  .j-alcance canvas {
+    left: 0;
+    right: 0;
+    top: 7svh;
+    width: 100%;
+    height: 40svh;
+  }
+
+  .j-alcance__texto {
+    top: auto;
+    bottom: 3svh;
+    right: var(--margem);
+    width: auto;
+    transform: none;
+  }
+
+  .j-alcance__texto .j-rotulo {
+    margin-bottom: 8px;
+  }
+
+  .j-alcance__texto .j-titulo {
+    font-size: min(8.6vw, 4.6svh);
+  }
+
+  .j-alcance ol {
+    margin-top: 2svh;
+  }
+
+  .j-alcance__passo h3 {
+    padding: 1.1svh 0;
+    font-size: min(5.4vw, 2.7svh);
+  }
+
+  .j-alcance__nota {
+    padding-top: 1.4svh;
+    font-size: 0.92rem;
+  }
+
+  .j-alcance--parado canvas {
+    position: relative;
+  }
+}

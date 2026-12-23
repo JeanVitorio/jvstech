@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Frase } from "./Pecas";
 import {
   amortecer,
   aoQuadro,
@@ -7,6 +8,7 @@ import {
   semMovimento,
   suave,
 } from "./motion/util";
+import { useTextos } from "./textos";
 
 const GARRAS = 5; // a última nasce fora da tela e fecha o canto de baixo
 const PONTOS = 16;
@@ -47,6 +49,7 @@ function rasgo(p: number) {
 }
 
 export function Garras() {
+  const t = useTextos().garras;
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -77,18 +80,18 @@ export function Garras() {
       <div className="j-garras__palco">
         <p className="j-garras__frase">
           <span>
-            Site bonito
+            {t.antes[0]}
             <br />
-            todo mundo promete.
+            {t.antes[1]}
           </span>
         </p>
         <div className="j-garras__brilho" aria-hidden="true" />
         <div className="j-garras__papel">
           <p className="j-garras__frase">
             <span>
-              O nosso foi
+              {t.depois[0]}
               <br />
-              feito para <b className="j-brasa">vender.</b>
+              <Frase texto={t.depois[1] ?? ""} />
             </span>
           </p>
         </div>

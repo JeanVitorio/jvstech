@@ -1,4 +1,4 @@
-/* O visitante monta o próprio site. */
+/* O visitante monta o próprio anúncio. */
 .j-previa {
   position: relative;
   z-index: 3;
@@ -7,7 +7,7 @@
   align-items: center;
   gap: clamp(32px, 5vw, 90px);
   min-height: 100svh;
-  padding: 14svh var(--margem);
+  padding: 9svh var(--margem);
   overflow: hidden;
   background:
     radial-gradient(52% 62% at 76% 52%, rgb(255 98 16 / 26%), transparent 72%), var(--carvao);
@@ -102,144 +102,6 @@
   color: rgb(255 243 228 / 62%);
   font-size: 0.92rem;
   line-height: 1.4;
-}
-
-.j-mesa {
-  --gx: 0;
-  --gy: 0;
-  perspective: 1500px;
-}
-
-.j-mesa__gira {
-  position: relative;
-  padding-bottom: 8%;
-  transform: rotateY(calc(-9deg + var(--gx) * 1deg)) rotateX(calc(4deg + var(--gy) * 1deg));
-  transform-style: preserve-3d;
-}
-
-.j-navegador {
-  position: relative;
-  border-radius: 16px;
-  background: var(--s-fundo);
-  box-shadow:
-    0 60px 120px -40px rgb(0 0 0 / 90%),
-    0 0 120px -30px rgb(255 98 16 / 55%);
-  transition: background 0.6s ease;
-}
-
-.j-navegador__barra {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 42px;
-  padding: 0 16px;
-  border-radius: 16px 16px 0 0;
-  background: #211613;
-}
-
-.j-navegador__barra i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgb(255 220 180 / 24%);
-}
-
-.j-navegador__barra i:first-child {
-  background: var(--brasa);
-}
-
-.j-navegador__barra span {
-  flex: 1;
-  margin: 0 40px 0 14px;
-  padding: 5px 14px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: rgb(255 220 180 / 9%);
-  color: rgb(255 243 228 / 80%);
-  font: 400 0.78rem/1.4 var(--mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.j-tela {
-  padding: clamp(16px, 2vw, 30px);
-  color: var(--s-letra);
-}
-
-.j-tela__topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.j-tela__topo b {
-  overflow: hidden;
-  font-size: clamp(1rem, 1.35vw, 1.35rem);
-  font-weight: 680;
-  letter-spacing: -0.035em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.j-tela__topo span {
-  display: flex;
-  gap: 18px;
-}
-
-.j-tela__topo em {
-  font-size: 0.8rem;
-  font-style: normal;
-  opacity: 0.72;
-  white-space: nowrap;
-}
-
-.j-tela__corpo {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  align-items: center;
-  gap: 24px;
-  min-height: clamp(230px, 25vw, 380px);
-}
-
-.j-tela__titulo {
-  margin: 0;
-  font-size: clamp(1.5rem, 2.9vw, 3rem);
-  font-weight: 640;
-  letter-spacing: -0.045em;
-  line-height: 1;
-  text-wrap: balance;
-}
-
-.j-tela__apoio {
-  margin: 14px 0 20px;
-  font-size: clamp(0.85rem, 1vw, 1.05rem);
-  line-height: 1.4;
-  opacity: 0.8;
-}
-
-.j-tela__acao {
-  display: inline-block;
-  padding: 11px 18px;
-  border-radius: 999px;
-  background: var(--s-destaque);
-  color: var(--s-fundo);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.j-tela__blocos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.j-tela__blocos span {
-  padding: 30px 14px 12px;
-  border-radius: 12px;
-  background: var(--s-apoio);
-  font-size: 0.88rem;
-  font-weight: 560;
 }
 
 /* arte abstrata de cada ramo, desenhada com as cores dele */
@@ -369,108 +231,16 @@
   background: var(--s-fundo);
 }
 
-.j-fone {
-  position: absolute;
-  right: 1%;
-  bottom: 0;
-  width: 24%;
-  aspect-ratio: 9 / 18;
-  overflow: hidden;
-  border: 6px solid #17100d;
-  border-radius: 26px;
-  background: var(--s-fundo);
-  box-shadow: 0 40px 80px -20px rgb(0 0 0 / 85%);
-  transform: translateZ(80px);
-  transition: background 0.6s ease;
-}
-
-.j-tela--celular {
-  padding: 14px 12px;
-}
-
-.j-tela--celular .j-tela__topo b {
-  font-size: 0.82rem;
-}
-.j-tela--celular .j-tela__corpo {
-  grid-template-columns: 1fr;
-  gap: 12px;
-  min-height: 0;
-  margin-top: 14px;
-}
-.j-tela--celular .j-tela__titulo {
-  font-size: 1.16rem;
-}
-.j-tela--celular .j-tela__apoio {
-  margin: 8px 0 10px;
-  font-size: 0.68rem;
-}
-.j-tela--celular .j-tela__acao {
-  padding: 8px 12px;
-  font-size: 0.7rem;
-}
-
-/* o cursor da JVS que monta o site */
-.j-artesao {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 5;
-  padding: 5px 11px 5px 12px;
-  border-radius: 4px 12px 12px;
-  background: var(--brasa);
-  color: var(--tinta);
-  font-size: 0.8rem;
-  font-weight: 700;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.j-artesao svg {
-  position: absolute;
-  left: -15px;
-  top: -17px;
-  width: 21px;
-  fill: var(--brasa);
-  stroke: #fff3e4;
-  stroke-width: 1.4;
-}
-
 @media (max-width: 960px) {
   .j-previa {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 12svh;
   }
-
-  .j-mesa__gira {
-    transform: none;
-  }
-
-  .j-tela__topo span {
-    display: none;
-  }
-
-  .j-fone {
-    right: 0;
-    width: 32%;
-  }
-
-  .j-tela__corpo {
-    grid-template-columns: 1.4fr 0.6fr;
-  }
 }
 
 @media (max-width: 760px) {
-  .j-fone {
-    display: none;
-  }
-
   .j-previa__acao .j-botao {
     width: 100%;
     justify-content: space-between;
-  }
-
-  .j-tela__blocos span {
-    padding: 22px 10px 10px;
-    font-size: 0.75rem;
   }
 }

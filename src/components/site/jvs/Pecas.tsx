@@ -5,8 +5,6 @@ import { temMouse } from "./motion/util";
 export const linkWhatsApp = (mensagem: string) =>
   `https://wa.me/5546991163405?text=${encodeURIComponent(mensagem)}`;
 
-export const MENSAGEM_PADRAO = "Olá! Vi o site da JVS e quero um site para a minha empresa.";
-
 // O lobo da JVS em vetor: os traços se desenham e o preenchimento em brasa entra depois.
 export function LogoLobo({ className = "", id }: { className?: string; id: string }) {
   return (

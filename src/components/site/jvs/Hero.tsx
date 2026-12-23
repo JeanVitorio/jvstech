@@ -2,20 +2,12 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ilha from "@/assets/cena/ilha.webp";
 import { Nuvens } from "./Nuvens";
-import { Botao, MENSAGEM_PADRAO, linkWhatsApp } from "./Pecas";
+import { Botao, linkWhatsApp } from "./Pecas";
 import { criarBrasas } from "./motion/brasas";
 import { criarNuvens } from "./motion/nuvens";
 import { criarPalco } from "./motion/palco";
 import { quandoPronto, semMovimento } from "./motion/util";
-
-const BUSCAS = [
-  "dentista perto de mim",
-  "oficina que abre sábado",
-  "advogado trabalhista",
-  "restaurante para hoje à noite",
-  "energia solar orçamento",
-  "pet shop com banho e tosa",
-];
+import { useTextos } from "./textos";
 
 const Letras = ({ texto, brasa }: { texto: string; brasa?: boolean }) => (
   <>
@@ -28,13 +20,13 @@ const Letras = ({ texto, brasa }: { texto: string; brasa?: boolean }) => (
 );
 
 // Digita e apaga buscas de exemplo no canto da cena.
-function digitarBuscas(el: HTMLElement) {
+function digitarBuscas(el: HTMLElement, buscas: string[]) {
   let vez = 0;
   let n = 0;
   let apagando = false;
   let timer = 0;
   const passo = () => {
-    const frase = BUSCAS[vez] ?? "";
+    const frase = buscas[vez] ?? "";
     n += apagando ? -1 : 1;
     el.textContent = frase.slice(0, n);
     let espera = apagando ? 24 : 62;
@@ -43,7 +35,7 @@ function digitarBuscas(el: HTMLElement) {
       espera = 2100;
     } else if (apagando && n === 0) {
       apagando = false;
-      vez = (vez + 1) % BUSCAS.length;
+      vez = (vez + 1) % buscas.length;
       espera = 420;
     }
     timer = window.setTimeout(passo, espera);
@@ -53,6 +45,8 @@ function digitarBuscas(el: HTMLElement) {
 }
 
 export function Hero() {
+  const textos = useTextos();
+  const t = textos.hero;
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -64,7 +58,7 @@ export function Hero() {
     const hora = palco.querySelector<HTMLElement>("[data-hora]");
     const relogio = () => {
       if (hora)
-        hora.textContent = new Date().toLocaleTimeString("pt-BR", {
+        hora.textContent = new Date().toLocaleTimeString(textos.html, {
           hour: "2-digit",
           minute: "2-digit",
         });
@@ -75,7 +69,7 @@ export function Hero() {
 
     const busca = palco.querySelector<HTMLElement>("[data-busca]");
     if (semMovimento()) {
-      if (busca) busca.textContent = BUSCAS[0] ?? "";
+      if (busca) busca.textContent = t.buscas[0] ?? "";
       return () => limpar.forEach((f) => f());
     }
 
@@ -145,7 +139,7 @@ export function Hero() {
       limpar.push(
         quandoPronto(() => {
           tl.play();
-          if (busca) limpar.push(digitarBuscas(busca));
+          if (busca) limpar.push(digitarBuscas(busca, t.buscas));
         }),
       );
     }, palco);
@@ -154,7 +148,7 @@ export function Hero() {
       limpar.forEach((f) => f());
       ctx.revert();
     };
-  }, []);
+  }, [t, textos.html]);
 
   return (
     <header className="j-hero" id="topo" ref={ref}>
@@ -192,13 +186,7 @@ export function Hero() {
           <div className="j-camada__in">
             <div className="j-ilha">
               <div className="j-ilha__flutua">
-                <img
-                  src={ilha}
-                  width={1168}
-                  height={1146}
-                  alt="Um lobo preto na beirada de uma ilha de rocha que flutua ao entardecer, ao lado de uma cabana acesa com computadores ligados"
-                  fetchPriority="high"
-                />
+                <img src={ilha} width={1168} height={1146} alt={t.alt} fetchPriority="high" />
                 <span className="j-ilha__luz" />
                 <span className="j-ilha__lava" />
               </div>
@@ -228,38 +216,34 @@ export function Hero() {
         <div className="j-veu" />
 
         <div className="j-hero__texto">
-          <h1 className="j-marca" aria-label="Sites que caçam clientes.">
+          <h1 className="j-marca" aria-label={`${t.linha1} ${t.brasa} ${t.linha2}`}>
             <span className="j-marca__linha" aria-hidden="true">
               <span className="j-marca__peca">
-                <Letras texto="Sites que" />
+                <Letras texto={t.linha1} />
               </span>
               <span className="j-marca__vao"> </span>
               <span className="j-marca__peca">
-                <Letras texto="caçam" brasa />
+                <Letras texto={t.brasa} brasa />
               </span>
             </span>
             <span className="j-marca__linha" aria-hidden="true">
               <span className="j-marca__peca">
-                <Letras texto="clientes." />
+                <Letras texto={t.linha2} />
               </span>
             </span>
           </h1>
           <div className="j-chamada">
             <p>
-              <span className="j-linha">
-                <span>Seu cliente decide antes de ligar.</span>
-              </span>
-              <span className="j-linha">
-                <span>A JVS cria o site que faz ele</span>
-              </span>
-              <span className="j-linha">
-                <span>parar de procurar e chamar você.</span>
-              </span>
+              {t.chamada.map((linha) => (
+                <span key={linha} className="j-linha">
+                  <span>{linha}</span>
+                </span>
+              ))}
             </p>
             <div className="j-hero__acoes">
-              <Botao href={linkWhatsApp(MENSAGEM_PADRAO)}>Quero meu site</Botao>
+              <Botao href={linkWhatsApp(textos.mensagem)}>{textos.nav.cta}</Botao>
               <a className="j-elo" href="#previa">
-                Ver o meu agora
+                {t.ver}
               </a>
             </div>
           </div>
@@ -267,19 +251,19 @@ export function Hero() {
 
         <div className="j-hud j-hud--esq">
           <p>
-            <span data-hora>--:--</span> · Pato Branco, PR
+            <span data-hora>--:--</span> · {t.local}
           </p>
-          <p>Software house</p>
+          <p>{t.oficio}</p>
         </div>
         <div className="j-hud j-hud--dir" aria-hidden="true">
-          <p>Alguém busca agora:</p>
+          <p>{t.busca}</p>
           <p className="j-hud__busca">
             <span data-busca />
             <i />
           </p>
         </div>
         <p className="j-dica" aria-hidden="true">
-          <span>[ role para entrar na nuvem ]</span>
+          <span>{t.dica}</span>
         </p>
       </div>
     </header>

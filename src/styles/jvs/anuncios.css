@@ -1,0 +1,331 @@
+/* O anúncio do visitante no feed, nos stories e na busca, com as cores do ramo dele. */
+.j-mesa {
+  --gx: 0;
+  --gy: 0;
+  perspective: 1500px;
+}
+
+.j-mesa__gira {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+  align-items: end;
+  gap: 0 clamp(14px, 1.6vw, 28px);
+  max-width: min(820px, 94svh);
+  margin-inline: auto;
+  transform: rotateY(calc(-9deg + var(--gx) * 1deg)) rotateX(calc(4deg + var(--gy) * 1deg));
+  transform-style: preserve-3d;
+}
+
+.j-feed,
+.j-stories,
+.j-busca {
+  position: relative;
+  box-shadow:
+    0 50px 100px -40px rgb(0 0 0 / 90%),
+    0 0 120px -40px rgb(255 98 16 / 55%);
+}
+
+.j-feed {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fffaf2;
+  color: var(--tinta);
+}
+
+.j-perfil {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+}
+
+.j-perfil > b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--s-destaque);
+  color: var(--s-fundo);
+  font-weight: 680;
+}
+
+.j-perfil p {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.j-perfil strong {
+  overflow: hidden;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.j-perfil small {
+  font-size: 0.78rem;
+  opacity: 0.66;
+}
+
+.j-feed__peca {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: 18px;
+  min-height: min(23vw, 36svh);
+  padding: clamp(16px, 1.8vw, 28px);
+  background: var(--s-fundo);
+  color: var(--s-letra);
+  transition: background 0.6s ease;
+}
+
+.j-anuncio__titulo {
+  margin: 0;
+  font-size: clamp(1.35rem, min(2.1vw, 3.9svh), 2.3rem);
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.j-feed__acao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 13px 18px;
+  background: var(--s-destaque);
+  color: var(--s-fundo);
+  font-weight: 620;
+}
+
+.j-feed__acao svg,
+.j-feed__pe svg,
+.j-busca__campo svg {
+  flex: none;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.j-feed__pe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 14px 18px 78px;
+}
+
+.j-feed__pe svg {
+  width: 23px;
+}
+
+.j-feed__pe svg:first-child {
+  fill: #ff3d1f;
+  stroke: #ff3d1f;
+  animation: j-curte 2.6s ease-in-out infinite;
+}
+
+@keyframes j-curte {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: scale(1.28);
+  }
+}
+
+.j-feed__pe p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.j-stories {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  aspect-ratio: 9 / 17.4;
+  margin-bottom: 40px;
+  padding: 14px 13px 16px;
+  overflow: hidden;
+  border: 6px solid #17100d;
+  border-radius: 30px;
+  background: var(--s-fundo);
+  color: var(--s-letra);
+  transform: translateZ(70px);
+  transition: background 0.6s ease;
+}
+
+.j-stories__tempo {
+  display: flex;
+  gap: 4px;
+}
+
+.j-stories__tempo i {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--s-letra) 26%, transparent);
+}
+
+.j-stories__tempo i:first-child::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--s-letra);
+  transform-origin: 0 50%;
+  animation: j-tempo 6s linear infinite;
+}
+
+@keyframes j-tempo {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.j-stories .j-perfil {
+  gap: 8px;
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+.j-stories .j-perfil > b {
+  width: 28px;
+  height: 28px;
+}
+
+.j-stories .j-perfil small {
+  font-size: 0.68rem;
+}
+
+.j-stories .j-arte {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.j-stories .j-anuncio__titulo {
+  font-size: clamp(1.02rem, 1.45vw, 1.5rem);
+}
+
+.j-stories__acao {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: var(--s-destaque);
+  color: var(--s-fundo);
+  font-size: 0.84rem;
+  font-weight: 620;
+  text-align: center;
+}
+
+.j-busca {
+  z-index: 2;
+  grid-column: 1 / -1;
+  width: 74%;
+  margin: -62px 0 0 9%;
+  padding: 16px 20px 18px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1f1f1f;
+  transform: translateZ(120px);
+}
+
+.j-busca p {
+  margin: 0;
+}
+
+.j-busca .j-busca__campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+  padding: 9px 15px;
+  border: 1px solid #dcdcdc;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.j-busca__origem {
+  overflow: hidden;
+  color: #4a4a4a;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.j-busca__titulo {
+  overflow: hidden;
+  color: #1a0dab;
+  font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.j-busca__apoio {
+  color: #4a4a4a;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+/* o cursor da JVS que monta o anúncio */
+.j-artesao {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 5px 11px 5px 12px;
+  border-radius: 4px 12px 12px;
+  background: var(--brasa);
+  color: var(--tinta);
+  font-size: 0.8rem;
+  font-weight: 700;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 0 140px;
+}
+
+.j-artesao svg {
+  position: absolute;
+  left: -15px;
+  top: -17px;
+  width: 21px;
+  fill: var(--brasa);
+  stroke: #fff3e4;
+  stroke-width: 1.4;
+}
+
+@media (max-width: 960px) {
+  .j-mesa__gira {
+    transform: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .j-mesa__gira {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .j-stories {
+    display: none;
+  }
+
+  .j-busca {
+    width: 94%;
+    margin: -30px 0 0 3%;
+  }
+}

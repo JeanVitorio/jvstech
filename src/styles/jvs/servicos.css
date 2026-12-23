@@ -1,0 +1,85 @@
+/* Serviços em cima do papel. O quinto é apoio: ocupa a linha inteira, mais baixo. */
+.j-servicos {
+  position: relative;
+  z-index: 3;
+  padding: 10svh var(--margem) calc(11vw + 8svh);
+  background: var(--papel-2);
+  color: var(--tinta);
+}
+
+.j-servicos .j-brasa {
+  background-image: linear-gradient(180deg, #ff8a24, #ea3c02);
+}
+
+.j-servicos__topo {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: end;
+  gap: 40px;
+}
+
+.j-servicos__lista {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: clamp(14px, 1.6vw, 26px);
+  margin-top: 8svh;
+}
+
+.j-servicos__lista article {
+  grid-column: span 5;
+  padding: clamp(18px, 1.8vw, 30px);
+  border-radius: 24px;
+  background: #fffaf2;
+}
+
+.j-servicos__lista article:nth-child(1),
+.j-servicos__lista article:nth-child(4) {
+  grid-column: span 7;
+}
+
+.j-servicos__lista article:nth-child(5) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 56px);
+}
+
+.j-servicos__lista article:nth-child(5) .j-mini {
+  height: clamp(170px, 15vw, 230px);
+}
+
+.j-servicos__lista article:nth-child(5) h3 {
+  margin-top: 0;
+}
+
+.j-servicos__lista h3 {
+  margin: 26px 0 0;
+  font-size: clamp(1.6rem, 2.5vw, 2.6rem);
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.j-servicos__lista h3 + p {
+  margin: 14px 0 6px;
+  max-width: 32rem;
+  color: var(--tinta-2);
+  font-size: 1.06rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .j-servicos__topo {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .j-servicos__lista article:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+
+  .j-servicos__lista article:nth-child(5) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

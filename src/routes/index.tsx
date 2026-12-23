@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import ilha from "@/assets/cena/ilha.webp";
 import archivo from "@/assets/fontes/archivo-latin-wdth-normal.woff2";
 import { Pagina } from "@/components/site/jvs/Pagina";
+import { TEXTOS } from "@/components/site/jvs/textos";
 
-const title = "JVS Tech | Criação de sites que vendem";
+const title = TEXTOS.pt.titulo;
 const description =
-  "Software house de Pato Branco, PR. A JVS Tech cria sites, landing pages e sistemas sob medida. Digite o nome da sua empresa e veja uma prévia do seu site na hora.";
+  "Agência de marketing brasileira que atende todo o Brasil. Tráfego pago, edição de vídeos e de imagens para a sua marca ser vista, escolhida e lembrada.";
 
 export const Route = createFileRoute("/")({
   head: () => ({

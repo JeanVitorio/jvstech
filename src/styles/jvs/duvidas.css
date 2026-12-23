@@ -1,0 +1,126 @@
+/* Dúvidas sobre o céu da bandeira. */
+.j-duvidas {
+  position: relative;
+  z-index: 3;
+  background:
+    radial-gradient(70% 34% at 26% 100%, rgb(255 98 16 / 20%), transparent 100%),
+    linear-gradient(180deg, var(--carvao), #0e0a1a 26%, #1c0f22 62%, #2a1219 86%, var(--carvao));
+}
+
+/* o céu fica preso na tela enquanto as perguntas passam por cima */
+.j-duvidas__ceu {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+.j-duvidas__grade {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 110px);
+  min-height: 100svh;
+  padding: 16svh var(--margem) 16svh;
+}
+
+.j-duvidas__grade > .j-titulo {
+  position: sticky;
+  top: 16svh;
+}
+
+.j-duvida {
+  border-bottom: 1px solid rgb(255 220 180 / 16%);
+}
+
+.j-duvida h3 {
+  margin: 0;
+}
+
+.j-duvida button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 26px 0;
+  font-size: clamp(1.2rem, 1.75vw, 1.75rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.j-duvida[data-aberta="true"] button {
+  color: var(--ambar);
+}
+
+@media (hover: hover) {
+  .j-duvida button:hover {
+    color: var(--ambar);
+  }
+}
+
+.j-duvida i {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.j-duvida i::before,
+.j-duvida i::after {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 2px;
+  background: var(--brasa);
+  transition: transform 0.5s var(--macio);
+}
+
+.j-duvida i::after {
+  transform: rotate(90deg);
+}
+
+.j-duvida[data-aberta="true"] i::after {
+  transform: rotate(0deg);
+}
+
+.j-duvida__corpo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--macio);
+}
+
+.j-duvida[data-aberta="true"] .j-duvida__corpo {
+  grid-template-rows: 1fr;
+}
+
+.j-duvida__corpo p {
+  max-width: 38rem;
+  margin: 0;
+  overflow: hidden;
+  color: rgb(255 243 228 / 74%);
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.j-duvida[data-aberta="true"] .j-duvida__corpo p {
+  padding-bottom: 28px;
+}
+
+@media (max-width: 960px) {
+  .j-duvidas__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .j-duvidas__grade > .j-titulo {
+    position: static;
+  }
+}

@@ -262,7 +262,7 @@
 
 .j-marca {
   margin: 0 0 -0.12em -0.04em;
-  font-size: min(8vw, 15.5svh);
+  font-size: min(6.8vw, 15.5svh);
   font-variation-settings:
     "wdth" 106,
     "wght" 640;
@@ -450,7 +450,7 @@
   }
 
   .j-marca {
-    font-size: min(16.4vw, 9.6svh);
+    font-size: min(14.4vw, 9.2svh);
   }
 
   .j-marca__linha .j-marca__peca {
@@ -464,6 +464,23 @@
 
   .j-chamada {
     gap: 18px;
+  }
+
+  /* botão e atalho cabem lado a lado; em tela muito estreita o atalho desce */
+  .j-hero__acoes {
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .j-hero__acoes .j-botao {
+    gap: 12px;
+    padding-left: 20px;
+    font-size: 0.98rem;
+  }
+
+  .j-hero__acoes .j-elo {
+    font-size: 0.95rem;
+    white-space: nowrap;
   }
 
   .j-hud {

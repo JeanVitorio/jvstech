@@ -1,15 +1,16 @@
 import logo from "@/assets/logo-jvs-wolf.webp";
+import { useTextos } from "@/components/site/jvs/textos";
 import { COMPANY, LEGAL_LINKS } from "@/components/site/legal/company";
 
-const navigation = [
-  { href: "/#previa", label: "Prévia do seu site" },
-  { href: "/#servicos", label: "Serviços" },
-  { href: "/#como-funciona", label: "Como funciona" },
-  { href: "/#duvidas", label: "Dúvidas" },
-  { href: "/#contato", label: "Contato" },
-];
-
 export function SiteFooter({ className = "" }: { className?: string }) {
+  const { nav, rodape: t } = useTextos();
+  const navigation = [
+    { href: "/#previa", label: t.previa },
+    { href: "/#servicos", label: nav.servicos },
+    { href: "/#como-funciona", label: nav.como },
+    { href: "/#duvidas", label: nav.duvidas },
+    { href: "/#contato", label: t.contato },
+  ];
   return (
     <footer className={`relative z-10 mx-auto max-w-6xl px-6 pb-12 ${className}`}>
       <div className="grid gap-10 border-t border-border pt-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -17,15 +18,13 @@ export function SiteFooter({ className = "" }: { className?: string }) {
           <div className="flex items-center gap-2">
             <img src={logo} alt="" className="h-8 w-8 object-contain" />
             <p className="font-display text-base font-semibold">
-              JVS <span className="text-brand">Tech</span>
+              JVS <span className="text-brand">Marketing</span>
             </p>
           </div>
-          <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">
-            Software house. Sites, landing pages e sistemas sob medida.
-          </p>
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-muted-foreground">{t.resumo}</p>
         </div>
-        <nav aria-label="Navegação do site">
-          <p className="label-xs text-muted-foreground">Navegação</p>
+        <nav aria-label={t.navegacao}>
+          <p className="label-xs text-muted-foreground">{t.navegacao}</p>
           <ul className="mt-4 space-y-2 text-xs text-foreground/80">
             {navigation.map((item) => (
               <li key={item.href}>
@@ -37,7 +36,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
           </ul>
         </nav>
         <nav aria-label="Documentos legais">
-          <p className="label-xs text-muted-foreground">Legal</p>
+          <p className="label-xs text-muted-foreground">{t.legal}</p>
           <ul className="mt-4 space-y-2 text-xs text-foreground/80">
             {LEGAL_LINKS.map((item) => (
               <li key={item.href}>
@@ -49,7 +48,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
           </ul>
         </nav>
         <div>
-          <p className="label-xs text-muted-foreground">Contato</p>
+          <p className="label-xs text-muted-foreground">{t.contato}</p>
           <ul className="mt-4 space-y-2 text-xs text-foreground/80">
             <li>
               <a className="hover:text-primary" href={COMPANY.whatsappUrl}>
@@ -61,7 +60,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
                 {COMPANY.email}
               </a>
             </li>
-            <li>Atendimento online · {COMPANY.city}</li>
+            <li>{t.atendimento}</li>
           </ul>
         </div>
       </div>
@@ -69,7 +68,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         <p>
           {COMPANY.legalName} · CNPJ {COMPANY.cnpj} · {COMPANY.city}
         </p>
-        <p>© 2026 {COMPANY.tradeName} · Todos os direitos reservados.</p>
+        <p>© 2026 JVS Marketing · {t.direitos}</p>
       </div>
     </footer>
   );

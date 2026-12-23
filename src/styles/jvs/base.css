@@ -168,6 +168,7 @@
 
 .j-botao__seta {
   display: grid;
+  flex: none;
   place-items: center;
   width: 42px;
   height: 42px;
