@@ -17,34 +17,16 @@ export const es: Textos = {
   ajuda: "¿Necesitas ayuda?",
   ajudaRotulo: "Hablar con JVS Marketing por WhatsApp",
   hero: {
-    linha1: "Anuncios que",
-    brasa: "cazan",
-    linha2: "clientes.",
-    chamada: [
-      "Tu cliente está mirando el feed.",
-      "JVS pone tu marca frente a él",
-      "en el momento de comprar.",
-    ],
-    ver: "Ver mi anuncio",
-    local: "Todo Brasil",
-    oficio: "Agencia de marketing",
-    busca: "Alguien busca ahora:",
-    buscas: [
-      "dentista cerca de mí",
-      "taller abierto el sábado",
-      "abogado laboral",
-      "restaurante para esta noche",
-      "presupuesto energía solar",
-      "peluquería canina",
-    ],
-    dica: "[ desliza para entrar en la nube ]",
-    alt: "Un lobo negro al borde de una isla de roca que flota al atardecer, junto a una cabaña iluminada con computadoras encendidas",
+    titulo: "Tu marca frente a *quien compra.*",
+    texto:
+      "Somos la agencia de marketing que cuida tu publicidad digital, tus videos y tus imágenes. En todo Brasil.",
+    virada: "Cada centavo invertido deja *rastro.*",
+    alt: "Puntos de luz salen de una multitud, forman el logo de JVS Marketing y luego se vuelven un gráfico que sube",
   },
   patria: {
-    rotulo: "[ orgullo de ser brasileños ]",
-    titulo: "Verás que un hijo tuyo no huye *de la lucha.*",
+    titulo: "Una marca fuerte se reconoce *de lejos.*",
     texto:
-      "Lo dice nuestro himno nacional, y así trabajamos: madrugamos, peleamos cada cliente y no dejamos tu marca a mitad de camino.",
+      "No tuviste que leer nada para saber qué bandera es esta. Ese es el efecto que buscamos para tu empresa: el mismo color y la misma voz en cada anuncio.",
     alt: "Bandera de Brasil ondeando en su mástil al atardecer",
   },
   previa: {
@@ -118,7 +100,7 @@ export const es: Textos = {
     trafego: {
       titulo: "Publicidad digital",
       texto:
-        "Campañas en Instagram, Facebook y Google. Tu inversión va tras quien tiene motivos para comprarte.",
+        "Campañas en Meta Ads y Google Ads. Tu inversión va tras quien tiene motivos para comprar, y sabes a dónde fue.",
     },
     video: {
       titulo: "Edición de videos",
@@ -160,7 +142,7 @@ export const es: Textos = {
     ],
   },
   como: {
-    rotulo: "[ de Paraná a todo Brasil ]",
+    rotulo: "[ cómo funciona ]",
     titulo: "Cuatro pasos. *Un país* de alcance.",
     texto: "Atendemos todo Brasil, totalmente en línea.",
     alt: "Mapa de Brasil hecho de puntos de luz que se encienden desde Paraná hasta formar los colores de la bandera",
@@ -168,7 +150,7 @@ export const es: Textos = {
       {
         nome: "Diagnóstico",
         texto:
-          "Una charla por WhatsApp. Entendemos qué vendes, a quién y qué se intentó hasta ahora.",
+          "Antes de cualquier anuncio, entendemos tu negocio: qué vendes, a quién y qué se intentó hasta ahora.",
       },
       {
         nome: "Estrategia",
@@ -180,7 +162,7 @@ export const es: Textos = {
       },
       {
         nome: "Escala",
-        texto: "Lo que trae clientes gana fuerza. Lo que no, sale. Tú acompañas todo.",
+        texto: "Lo que trae clientes recibe más inversión. Lo que no, sale. Tú sigues los números.",
       },
     ],
   },
@@ -215,9 +197,9 @@ export const es: Textos = {
     texto: "Sin formularios. Vas directo a la conversación:",
   },
   convite: {
-    titulo: "¿Ponemos tu marca *en la lucha?*",
+    titulo: "¿Hablamos de *tu negocio?*",
     texto: "¿Quieres seguir navegando o hablar con nosotros por WhatsApp?",
-    contagem: (s) => `WhatsApp se abre en una nueva pestaña en ${s} s`,
+    contagem: (s) => `Abriendo WhatsApp en ${s} ${s === 1 ? "segundo" : "segundos"}`,
     bloqueado: "Tu navegador frenó la nueva pestaña. Toca el botón para abrir la conversación.",
     abrir: "Abrir WhatsApp",
     ficar: "Seguir navegando",

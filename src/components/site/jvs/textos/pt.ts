@@ -17,34 +17,16 @@ export const pt = {
   ajuda: "Precisa de ajuda?",
   ajudaRotulo: "Falar com a JVS Marketing pelo WhatsApp",
   hero: {
-    linha1: "Anúncios que",
-    brasa: "caçam",
-    linha2: "clientes.",
-    chamada: [
-      "Seu cliente está rolando o feed.",
-      "A JVS coloca a sua marca na",
-      "frente dele na hora de comprar.",
-    ],
-    ver: "Ver o meu anúncio",
-    local: "Todo o Brasil",
-    oficio: "Agência de marketing",
-    busca: "Alguém busca agora:",
-    buscas: [
-      "dentista perto de mim",
-      "oficina que abre sábado",
-      "advogado trabalhista",
-      "restaurante para hoje à noite",
-      "energia solar orçamento",
-      "pet shop com banho e tosa",
-    ],
-    dica: "[ role para entrar na nuvem ]",
-    alt: "Um lobo preto na beirada de uma ilha de rocha que flutua ao entardecer, ao lado de uma cabana acesa com computadores ligados",
+    titulo: "Sua marca na frente de *quem compra.*",
+    texto:
+      "Somos a agência de marketing que cuida do seu tráfego pago, dos seus vídeos e das suas imagens. Em todo o Brasil.",
+    virada: "Cada real investido deixa *rastro.*",
+    alt: "Pontos de luz saem de uma multidão, formam a logo da JVS Marketing e depois viram um gráfico que sobe",
   },
   patria: {
-    rotulo: "[ orgulho de ser brasileiro ]",
-    titulo: "Verás que um filho teu não foge *à luta.*",
+    titulo: "Marca forte se reconhece *de longe.*",
     texto:
-      "A JVS é brasileira e trabalha como brasileiro: acorda cedo, disputa cada cliente e não larga a sua marca no meio do caminho.",
+      "Você não precisou ler nada para saber que bandeira é esta. É esse efeito que a gente busca para a sua empresa: a mesma cor e a mesma voz, em todo anúncio.",
     alt: "Bandeira do Brasil tremulando no mastro ao entardecer",
   },
   previa: {
@@ -118,7 +100,7 @@ export const pt = {
     trafego: {
       titulo: "Tráfego pago",
       texto:
-        "Campanhas no Instagram, no Facebook e no Google. A sua verba vai atrás de quem tem motivo para comprar de você.",
+        "Campanhas no Meta Ads e no Google Ads. A sua verba vai atrás de quem tem motivo para comprar, e você sabe para onde ela foi.",
     },
     video: {
       titulo: "Edição de vídeos",
@@ -160,7 +142,7 @@ export const pt = {
     ],
   },
   como: {
-    rotulo: "[ do Paraná para o Brasil inteiro ]",
+    rotulo: "[ como funciona ]",
     titulo: "Quatro passos. *Um país* de alcance.",
     texto: "Atendemos todo o Brasil, com tudo online.",
     alt: "Mapa do Brasil feito de pontos de luz, que se acendem a partir do Paraná até formar as cores da bandeira",
@@ -168,7 +150,7 @@ export const pt = {
       {
         nome: "Diagnóstico",
         texto:
-          "Uma conversa no WhatsApp. A gente entende o que você vende, para quem e o que já foi tentado.",
+          "Antes de qualquer anúncio, a gente entende o seu negócio: o que você vende, para quem e o que já foi tentado.",
       },
       {
         nome: "Estratégia",
@@ -180,7 +162,8 @@ export const pt = {
       },
       {
         nome: "Escala",
-        texto: "O que traz cliente ganha força. O que não traz sai do ar. Você acompanha tudo.",
+        texto:
+          "O que traz cliente ganha mais verba. O que não traz sai do ar. Você acompanha os números.",
       },
     ],
   },
@@ -215,9 +198,9 @@ export const pt = {
     texto: "Sem formulário. Você cai direto na conversa:",
   },
   convite: {
-    titulo: "Bora colocar a sua marca *na luta?*",
+    titulo: "Vamos falar do *seu negócio?*",
     texto: "Quer continuar navegando ou falar com a gente no WhatsApp?",
-    contagem: (s: number) => `O WhatsApp abre em uma nova guia em ${s} s`,
+    contagem: (s: number) => `Abrindo o WhatsApp em ${s} ${s === 1 ? "segundo" : "segundos"}`,
     bloqueado: "Seu navegador segurou a nova guia. Toque no botão para abrir a conversa.",
     abrir: "Abrir o WhatsApp",
     ficar: "Continuar navegando",

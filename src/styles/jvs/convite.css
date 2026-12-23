@@ -59,11 +59,6 @@
     0 0 0 4px var(--ambar);
 }
 
-/* o canto direito é das bandeiras: a busca desce */
-.j-hud--dir {
-  top: 86px;
-}
-
 .j-convite {
   width: min(560px, calc(100vw - 28px));
   max-height: calc(100svh - 28px);
@@ -144,8 +139,8 @@
 .j-convite__texto > .j-convite__relogio {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 48px;
+  gap: 18px;
+  min-height: 84px;
   color: var(--ambar);
   font-variant-numeric: tabular-nums;
 }
@@ -156,7 +151,7 @@
 
 .j-convite__relogio svg {
   flex: none;
-  width: 48px;
+  width: 84px;
 }
 
 .j-convite__relogio circle {
@@ -176,8 +171,8 @@
 
 .j-convite__relogio text {
   fill: var(--papel);
-  font-size: 17px;
-  font-weight: 640;
+  font-size: 21px;
+  font-weight: 680;
   text-anchor: middle;
 }
 
@@ -204,17 +199,9 @@
     top: 80px;
     right: 12px;
   }
-
-  .j-hud--dir {
-    top: 136px;
-  }
 }
 
 @media (max-width: 760px) {
-  .j-hud--dir {
-    display: none;
-  }
-
   .j-convite__acoes .j-botao {
     width: 100%;
     justify-content: space-between;

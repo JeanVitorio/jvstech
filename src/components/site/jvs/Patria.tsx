@@ -84,9 +84,6 @@ export function Patria() {
         <div className="j-patria__sombra" aria-hidden="true" />
         <canvas className="j-brasas" aria-hidden="true" />
         <div className="j-patria__texto">
-          <p className="j-rotulo" data-sobe>
-            {t.rotulo}
-          </p>
           <h2 className="j-titulo" data-revela>
             <Frase texto={t.titulo} />
           </h2>

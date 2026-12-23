@@ -84,6 +84,7 @@
 .j-patria__sombra {
   background:
     radial-gradient(48% 74% at 8% 56%, rgb(12 5 7 / 88%), transparent 100%),
+    linear-gradient(180deg, var(--carvao), transparent 9%),
     linear-gradient(0deg, var(--carvao), transparent 26%);
 }
 
@@ -93,10 +94,6 @@
   top: 50%;
   width: min(40vw, 760px);
   transform: translateY(-50%);
-}
-
-.j-patria__texto .j-rotulo {
-  color: var(--ambar);
 }
 
 .j-patria__texto .j-titulo {
@@ -212,7 +209,9 @@
   }
 
   .j-patria__sombra {
-    background: linear-gradient(0deg, var(--carvao) 6%, rgb(12 5 7 / 80%) 40%, transparent 62%);
+    background:
+      linear-gradient(180deg, var(--carvao), transparent 14%),
+      linear-gradient(0deg, var(--carvao) 6%, rgb(12 5 7 / 80%) 40%, transparent 62%);
   }
 
   .j-patria__texto {
@@ -221,10 +220,6 @@
     right: var(--margem);
     width: auto;
     transform: none;
-  }
-
-  .j-patria__texto .j-rotulo {
-    margin-bottom: 12px;
   }
 
   .j-patria__texto .j-titulo {

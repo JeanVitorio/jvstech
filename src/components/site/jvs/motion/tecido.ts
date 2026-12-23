@@ -1,4 +1,5 @@
 import bandeira from "@/assets/brasil/bandeira.svg";
+import { compilar } from "./placa";
 import { aoQuadro, pertoDaTela } from "./util";
 import { FRAGMENTO, VERTICE } from "./tecidoShader";
 
@@ -49,22 +50,6 @@ function pintarBandeira(pronta: (c: HTMLCanvasElement) => void) {
   img.src = bandeira;
 }
 
-function compilar(gl: WebGL2RenderingContext) {
-  const programa = gl.createProgram();
-  for (const [tipo, fonte] of [
-    [gl.VERTEX_SHADER, VERTICE],
-    [gl.FRAGMENT_SHADER, FRAGMENTO],
-  ] as const) {
-    const s = gl.createShader(tipo);
-    if (!s) return null;
-    gl.shaderSource(s, fonte);
-    gl.compileShader(s);
-    gl.attachShader(programa, s);
-  }
-  gl.linkProgram(programa);
-  return gl.getProgramParameter(programa, gl.LINK_STATUS) ? programa : null;
-}
-
 function criarMalha(gl: WebGL2RenderingContext, [cols, lins]: [number, number]) {
   const pontos = new Float32Array((cols + 1) * (lins + 1) * 2);
   let n = 0;
@@ -91,7 +76,7 @@ function criarMalha(gl: WebGL2RenderingContext, [cols, lins]: [number, number]) 
 // Devolve a função que desliga, ou null se o aparelho não tem WebGL2 (a seção mostra a imagem parada).
 export function criarTecido(canvas: HTMLCanvasElement, { arte, malha = [96, 56], quadro }: Opcoes) {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
-  const programa = gl && compilar(gl);
+  const programa = gl && compilar(gl, VERTICE, FRAGMENTO);
   if (!gl || !programa) return null;
   gl.useProgram(programa);
   const total = criarMalha(gl, malha);

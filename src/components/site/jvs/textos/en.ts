@@ -17,34 +17,16 @@ export const en: Textos = {
   ajuda: "Need help?",
   ajudaRotulo: "Talk to JVS Marketing on WhatsApp",
   hero: {
-    linha1: "Ads that",
-    brasa: "hunt",
-    linha2: "customers.",
-    chamada: [
-      "Your customer is scrolling the feed.",
-      "JVS puts your brand right there",
-      "when they are ready to buy.",
-    ],
-    ver: "See my ad",
-    local: "All of Brazil",
-    oficio: "Marketing agency",
-    busca: "Someone is searching:",
-    buscas: [
-      "dentist near me",
-      "mechanic open on saturday",
-      "employment lawyer",
-      "restaurant for tonight",
-      "solar panel quote",
-      "dog grooming nearby",
-    ],
-    dica: "[ scroll into the cloud ]",
-    alt: "A black wolf on the edge of a floating rock island at dusk, next to a lit cabin with computers on",
+    titulo: "Your brand in front of *real buyers.*",
+    texto:
+      "We are the marketing agency that takes care of your paid ads, your videos and your images. All across Brazil.",
+    virada: "Every dollar you invest leaves *a trail.*",
+    alt: "Points of light leave a crowd, form the JVS Marketing logo and then become a rising chart",
   },
   patria: {
-    rotulo: "[ proudly brazilian ]",
-    titulo: "No child of Brazil runs *from the fight.*",
+    titulo: "Strong brands are recognized *from afar.*",
     texto:
-      "That line is in our national anthem, and it is how we work: up early, competing for every customer, never leaving your brand halfway.",
+      "You did not have to read anything to know whose flag this is. That is the effect we pursue for your business: the same color and the same voice in every ad.",
     alt: "Brazilian flag waving on its pole at dusk",
   },
   previa: {
@@ -118,7 +100,7 @@ export const en: Textos = {
     trafego: {
       titulo: "Paid ads",
       texto:
-        "Campaigns on Instagram, Facebook and Google. Your budget goes after people with a reason to buy from you.",
+        "Campaigns on Meta Ads and Google Ads. Your budget goes after people with a reason to buy, and you know where it went.",
     },
     video: {
       titulo: "Video editing",
@@ -159,14 +141,15 @@ export const en: Textos = {
     ],
   },
   como: {
-    rotulo: "[ from Paraná to all of Brazil ]",
+    rotulo: "[ how it works ]",
     titulo: "Four steps. *A whole country* of reach.",
     texto: "We serve all of Brazil, fully online.",
     alt: "Map of Brazil made of points of light that switch on from Paraná until they form the colors of the flag",
     passos: [
       {
         nome: "Diagnosis",
-        texto: "A WhatsApp chat. We learn what you sell, to whom, and what has been tried so far.",
+        texto:
+          "Before any ad, we learn your business: what you sell, to whom, and what has been tried so far.",
       },
       {
         nome: "Strategy",
@@ -178,7 +161,8 @@ export const en: Textos = {
       },
       {
         nome: "Scale",
-        texto: "What brings customers gets stronger. What doesn't goes off. You follow it all.",
+        texto:
+          "What brings customers gets more budget. What doesn't goes off. You follow the numbers.",
       },
     ],
   },
@@ -213,9 +197,9 @@ export const en: Textos = {
     texto: "No forms. You go straight to the chat:",
   },
   convite: {
-    titulo: "Ready to put your brand *in the fight?*",
+    titulo: "Shall we talk about *your business?*",
     texto: "Do you want to keep browsing or talk to us on WhatsApp?",
-    contagem: (s) => `WhatsApp opens in a new tab in ${s} s`,
+    contagem: (s) => `Opening WhatsApp in ${s} ${s === 1 ? "second" : "seconds"}`,
     bloqueado: "Your browser held the new tab. Tap the button to open the chat.",
     abrir: "Open WhatsApp",
     ficar: "Keep browsing",

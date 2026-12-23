@@ -37,8 +37,9 @@ export function Convite() {
 
   useEffect(() => {
     if (estado !== "contando") return;
+    // parado enquanto a pessoa está em outra janela: ela precisa ver o contador andar
     const id = window.setInterval(() => {
-      if (!document.hidden) setResta((r) => Math.max(0, r - 1));
+      if (!document.hidden && document.hasFocus()) setResta((r) => Math.max(0, r - 1));
     }, 1000);
     return () => window.clearInterval(id);
   }, [estado]);
@@ -114,23 +115,21 @@ export function Convite() {
             </h2>
             <p id="convite-texto">{t.texto}</p>
             <p className="j-convite__relogio">
+              <svg viewBox="0 0 44 44" aria-hidden="true">
+                <circle cx="22" cy="22" r="19" />
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="19"
+                  pathLength={1}
+                  style={{ strokeDashoffset: 1 - resta / CONTAGEM_S }}
+                />
+                <text x="22" y="29.4">
+                  {resta}
+                </text>
+              </svg>
               {estado === "contando" ? (
-                <>
-                  <svg viewBox="0 0 44 44" aria-hidden="true">
-                    <circle cx="22" cy="22" r="19" />
-                    <circle
-                      cx="22"
-                      cy="22"
-                      r="19"
-                      pathLength={1}
-                      style={{ strokeDashoffset: 1 - Math.max(0, resta - 1) / CONTAGEM_S }}
-                    />
-                    <text x="22" y="28">
-                      {resta}
-                    </text>
-                  </svg>
-                  {t.contagem(resta)}
-                </>
+                <span>{t.contagem(resta)}</span>
               ) : (
                 <b role="alert">{t.bloqueado}</b>
               )}
